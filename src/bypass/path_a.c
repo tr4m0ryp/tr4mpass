@@ -22,6 +22,40 @@
 #define LOG_TAG "[path_a]"
 
 /* ------------------------------------------------------------------ */
+/* Staged execution (TR4MPASS_STOP_AFTER)                              */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Staged-run cutoff, read leniently so a typo'd value can never abort
+ * a run that would otherwise succeed.
+ */
+static int
+path_a_stop_after(void)
+{
+    const char *val = getenv(TR4MPASS_ENV_STOP_AFTER);
+    long v;
+    char *end;
+
+    if (!val || val[0] == '\0') {
+        log_debug(LOG_TAG "%s not set, running all 8 steps",
+                  TR4MPASS_ENV_STOP_AFTER);
+        return 8;
+    }
+    v = strtol(val, &end, 10);
+    if (end == val || *end != '\0') {
+        log_debug(LOG_TAG "%s='%s' not numeric, running all 8 steps",
+                  TR4MPASS_ENV_STOP_AFTER, val);
+        return 8;
+    }
+    if (v < 1 || v > 8) {
+        log_warn(LOG_TAG "%s=%ld out of range (1-8), running all 8 steps",
+                 TR4MPASS_ENV_STOP_AFTER, v);
+        return 8;
+    }
+    return (int)v;
+}
+
+/* ------------------------------------------------------------------ */
 /* Module probe/execute                                                */
 /* ------------------------------------------------------------------ */
 
