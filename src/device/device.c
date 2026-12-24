@@ -196,7 +196,7 @@ int device_query_info(device_info_t *dev)
         failures++;
     }
 
-    /* --- New numeric queries (task 004) --- */
+    /* --- Numeric queries --- */
 
     if (query_uint_value(dev->lockdown, NULL, "ChipID", &raw_cpid) == 0) {
         dev->cpid = (uint32_t)raw_cpid;
