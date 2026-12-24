@@ -39,7 +39,7 @@ int path_b_write_serial_irecovery(device_info_t *dev, const char *new_serial)
     int            rc = -1;
 
     if (!dev || !new_serial) {
-        log_error("[path_b_id] Invalid arguments to write_serial_irecovery");
+        log_error(LOG_TAG "Invalid arguments to write_serial_irecovery");
         return -1;
     }
 
@@ -51,7 +51,7 @@ int path_b_write_serial_irecovery(device_info_t *dev, const char *new_serial)
         err = irecv_open_with_ecid_and_attempts(&client, 0, 5);
 
     if (err != IRECV_E_SUCCESS || !client) {
-        log_error("[path_b_id] Could not open device in recovery mode: %s",
+        log_error(LOG_TAG "Could not open device in recovery mode: %s",
                   irecv_strerror(err));
         return -1;
     }
@@ -63,7 +63,7 @@ int path_b_write_serial_irecovery(device_info_t *dev, const char *new_serial)
     err = irecv_get_mode(client, &mode);
     if (err != IRECV_E_SUCCESS ||
         mode < IRECV_K_RECOVERY_MODE_1 || mode > IRECV_K_RECOVERY_MODE_4) {
-        log_error("[path_b_id] Device is not in recovery mode (mode=0x%04X, err=%s)",
+        log_error(LOG_TAG "Device is not in recovery mode (mode=0x%04X, err=%s)",
                   (unsigned)mode, irecv_strerror(err));
         irecv_close(client);
         return -1;
@@ -72,19 +72,19 @@ int path_b_write_serial_irecovery(device_info_t *dev, const char *new_serial)
     /* Set the serial-number environment variable */
     err = irecv_setenv(client, "serial-number", new_serial);
     if (err != IRECV_E_SUCCESS) {
-        log_error("[path_b_id] irecv_setenv serial-number failed: %s",
+        log_error(LOG_TAG "irecv_setenv serial-number failed: %s",
                   irecv_strerror(err));
         goto done;
     }
-    log_info("[path_b_id] setenv serial-number succeeded");
+    log_info(LOG_TAG "setenv serial-number succeeded");
 
     /* Persist to NVRAM -- non-fatal if saveenv is unsupported by iBoot */
     err = irecv_saveenv(client);
     if (err != IRECV_E_SUCCESS)
-        log_warn("[path_b_id] saveenv failed (%s), continuing (in-session only)",
+        log_warn(LOG_TAG "saveenv failed (%s), continuing (in-session only)",
                  irecv_strerror(err));
     else
-        log_info("[path_b_id] Serial persisted to NVRAM via saveenv");
+        log_info(LOG_TAG "Serial persisted to NVRAM via saveenv");
 
     log_info(LOG_TAG " Serial set via iRecovery: %s", new_serial);
     rc = 0;
@@ -102,11 +102,11 @@ done:
 int path_b_write_serial(device_info_t *dev, const char *new_serial)
 {
     if (!dev || !new_serial) {
-        log_error("[path_b_id] Invalid arguments to write_serial");
+        log_error(LOG_TAG "Invalid arguments to write_serial");
         return -1;
     }
 
-    log_info("[path_b_id] Writing serial via iRecovery (recovery mode)...");
+    log_info(LOG_TAG "Writing serial via iRecovery (recovery mode)...");
     return path_b_write_serial_irecovery(dev, new_serial);
 }
 
@@ -119,61 +119,61 @@ int path_b_manipulate_identity(device_info_t *dev)
     int  rc;
 
     if (!dev) {
-        log_error("[path_b_id] NULL device");
+        log_error(LOG_TAG "NULL device");
         return -1;
     }
 
     if (!dev->usb) {
-        log_error("[path_b_id] No USB handle for DFU mode");
+        log_error(LOG_TAG "No USB handle for DFU mode");
         return -1;
     }
 
     /* Step 1: read current serial */
-    log_info("[path_b_id] Reading current serial descriptor...");
+    log_info(LOG_TAG "Reading current serial descriptor...");
     rc = path_b_read_serial(dev, current, sizeof(current));
     if (rc != 0) {
-        log_error("[path_b_id] Cannot read serial descriptor");
+        log_error(LOG_TAG "Cannot read serial descriptor");
         return -1;
     }
-    log_info("[path_b_id] Current serial: %s", current);
+    log_info(LOG_TAG "Current serial: %s", current);
 
     /* Step 2: check if already manipulated */
     if (strstr(current, "PWND:") != NULL) {
-        log_info("[path_b_id] PWND marker already present -- skipping");
+        log_info(LOG_TAG "PWND marker already present -- skipping");
         return 0;
     }
 
     /* Step 3: build modified serial with PWND marker */
     rc = snprintf(modified, sizeof(modified), "%s%s", current, PWND_MARKER);
     if (rc < 0 || (size_t)rc >= sizeof(modified)) {
-        log_error("[path_b_id] Modified serial exceeds buffer size");
+        log_error(LOG_TAG "Modified serial exceeds buffer size");
         return -1;
     }
-    log_info("[path_b_id] Modified serial: %s", modified);
+    log_info(LOG_TAG "Modified serial: %s", modified);
 
     /* Step 4: write modified serial */
-    log_info("[path_b_id] Writing modified serial descriptor...");
+    log_info(LOG_TAG "Writing modified serial descriptor...");
     rc = path_b_write_serial(dev, modified);
     if (rc != 0) {
-        log_error("[path_b_id] Failed to write modified serial");
+        log_error(LOG_TAG "Failed to write modified serial");
         return -1;
     }
 
     /* Step 5: verify by reading back */
-    log_info("[path_b_id] Verifying serial descriptor...");
+    log_info(LOG_TAG "Verifying serial descriptor...");
     rc = path_b_read_serial(dev, verify, sizeof(verify));
     if (rc != 0) {
-        log_warn("[path_b_id] Could not verify serial (read-back failed)");
+        log_warn(LOG_TAG "Could not verify serial (read-back failed)");
         /* Non-fatal: write may have succeeded even if re-read fails. */
         return 0;
     }
 
     if (strstr(verify, "PWND:") == NULL) {
-        log_error("[path_b_id] Verification failed: PWND marker not found");
-        log_error("[path_b_id] Read-back serial: %s", verify);
+        log_error(LOG_TAG "Verification failed: PWND marker not found");
+        log_error(LOG_TAG "Read-back serial: %s", verify);
         return -1;
     }
 
-    log_info("[path_b_id] Identity manipulation verified");
+    log_info(LOG_TAG "Identity manipulation verified");
     return 0;
 }
