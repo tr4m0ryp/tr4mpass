@@ -72,7 +72,7 @@ int parse_args(int argc, char *argv[], cli_opts_t *opts)
     opterr = 0;
 
     int c;
-    while ((c = getopt_long(argc, argv, "vndabh", longopts, NULL)) != -1) {
+    while ((c = getopt_long(argc, argv, "vndabch", longopts, NULL)) != -1) {
         switch (c) {
         case 'v': opts->verbose        = 1; break;
         case 'n': opts->dry_run        = 1; break;
