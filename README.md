@@ -276,10 +276,10 @@ C99, 21 source files, 20 headers. Every file under 300 lines. The Makefile auto-
 | iPhone 7 / 7 Plus | A10 | A (checkm8) | Yes |
 | iPhone 8 / 8 Plus | A11 | A (checkm8) | Yes |
 | iPhone X | A11 | A (checkm8) | Yes |
-| iPhone XR | A12 | B (session) | Yes |
-| iPhone XS / XS Max | A12 | B (session) | Yes |
-| iPhone 11 / Pro / Pro Max | A13 | B (session) | Yes |
-| iPhone SE (2nd gen) | A13 | B (session) | Yes |
+| iPhone XR | A12 | B (session) / C (usbliter8) | Yes |
+| iPhone XS / XS Max | A12 | B (session) / C (usbliter8) | Yes |
+| iPhone 11 / Pro / Pro Max | A13 | B (session) / C (usbliter8) | Yes |
+| iPhone SE (2nd gen) | A13 | B (session) / C (usbliter8) | Yes |
 | iPhone 12 / Mini / Pro / Pro Max | A14 | B (session) | Yes |
 | iPhone 13 / Mini / Pro / Pro Max | A15 | B (session) | Yes |
 | iPhone SE (3rd gen) | A15 | B (session) | Yes |
