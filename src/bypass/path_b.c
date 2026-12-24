@@ -5,13 +5,14 @@
  *   1. DFU -> recovery mode transition
  *   2. Identity manipulation (PWND serial marker)
  *   3. Recovery -> normal iOS reboot
- *   4. Signal type detection (cellular vs WiFi-only)
- *   5. Session info retrieval
- *   6. drmHandshake
- *   7. Activation info creation
- *   8. Build record + activate
- *   9. Deletescript cleanup
- *  10. Activation state verification
+ *   4. Jailbreak check (patched mobileactivationd)
+ *   5. Signal type detection (cellular vs WiFi-only)
+ *   6. Session info retrieval
+ *   7. drmHandshake
+ *   8. Activation info creation
+ *   9. Build record + activate
+ *  10. Deletescript cleanup
+ *  Verify: activation state check
  *
  * Heavy step functions live in path_b_steps.c.
  * Identity manipulation internals are in path_b_identity.c.
