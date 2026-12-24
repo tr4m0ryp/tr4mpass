@@ -128,13 +128,13 @@ int usb_dfu_find(libusb_device_handle **handle, uint8_t *iserial_out)
              * this delay the first control transfer times out even though
              * the device is physically present.
              */
-            usleep(500000);  /* 500 ms: let usbipd vhci channel settle */
+            usleep(USBIPD_SETTLE_DELAY_US);
             g_pre_claim_serial[0] = '\0';
             g_pre_claim_iserial_idx = desc.iSerialNumber;
             if (desc.iSerialNumber != 0) {
                 int n = 0;
                 int attempt;
-                for (attempt = 0; attempt < 5; attempt++) {
+                for (attempt = 0; attempt < USB_PRE_CLAIM_READ_RETRIES; attempt++) {
                     n = libusb_get_string_descriptor_ascii(
                             *handle, desc.iSerialNumber,
                             (unsigned char *)g_pre_claim_serial,

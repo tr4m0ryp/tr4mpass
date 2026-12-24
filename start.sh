@@ -72,7 +72,10 @@ main() {
     echo "----------------------------------------"
 
     if ! wait_for_device; then
-        msg_info "Tip: Check your USB cable and try a different port."
+        msg_info "No device detected. Check: (1) cable is data-capable (not charge-only), (2) try a different USB port (avoid hubs), (3) device is powered on or in DFU (black screen)."
+        if [ "$DETECTED_OS" = "wsl" ]; then
+            msg_info "WSL: re-attach after DFU entry: usbipd attach --wsl --busid <BUSID>"
+        fi
         exit 1
     fi
 
