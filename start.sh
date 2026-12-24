@@ -10,7 +10,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BINARY="$SCRIPT_DIR/tr4mpass"
-HELPERS="$SCRIPT_DIR/start-helpers.sh"
+HELPERS_DIR="$SCRIPT_DIR/helpers"
 
 # ------------------------------------------------------------------ #
 # ANSI colors (needed by helpers, so initialize before sourcing).    #
@@ -48,12 +48,15 @@ PKGCONFIG_DEPS=(
 # Source helper functions.                                            #
 # ------------------------------------------------------------------ #
 
-if [ ! -f "$HELPERS" ]; then
-    printf "[-] Missing %s -- aborting.\n" "$HELPERS" >&2
-    exit 1
-fi
-# shellcheck source=start-helpers.sh
-. "$HELPERS"
+for _h in os_detect.sh deps.sh device.sh dfu_guide.sh usbipd.sh; do
+    if [ ! -f "$HELPERS_DIR/$_h" ]; then
+        printf "[-] Missing %s -- aborting.\n" "$HELPERS_DIR/$_h" >&2
+        exit 1
+    fi
+    # shellcheck source=helpers/os_detect.sh
+    . "$HELPERS_DIR/$_h"
+done
+unset _h
 
 # ------------------------------------------------------------------ #
 # Main                                                                #
