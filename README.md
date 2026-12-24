@@ -172,6 +172,20 @@ flowchart TD
     M -.- O
 ```
 
+### Path C: usbliter8-Assisted (A12/A13)
+
+Hardware-assisted bypass using the [usbliter8](https://github.com/paradigmshift-dev/usbliter8) unpatchable SecureROM exploit by Paradigm Shift. Requires an RP2350 microcontroller connected to the device in DFU mode. The exploit targets a separate bootROM vulnerability in A12/A13 silicon, granting code execution at the SecureROM level on chips that checkm8 cannot reach.
+
+tr4mpass v2.2+ can consume a usbliter8-exploited device for activation bypass: once the RP2350 has gained execution, tr4mpass takes over for payload delivery, activation record injection, and cleanup. This path works on any iOS version the device supports, since the vulnerability is in mask ROM.
+
+**Chips:** A12, A13
+
+**iOS range:** any version the device supports
+
+**Requirements:** RP2350 microcontroller, USB-C cable, device in DFU mode
+
+**Limitations:** tethered (lost on reboot). Requires external hardware. Cellular service preserved.
+
 #### Online Activation (alternative)
 
 tr4mpass also includes a complete online activation path via the `--activate-only` subcommand. This POSTs to `albert.apple.com` for a real server-signed activation record. It is a separate flow from the offline session method and is documented for completeness.
