@@ -167,6 +167,21 @@ int main(int argc, char *argv[])
     device_info_t dev;
     int ret;
 
+    /*
+     * `tr4mpass doctor` is a standalone preflight report -- it needs
+     * no USB init, no device detect, and no getopt parsing of the
+     * normal bypass-pipeline flags. Dispatch to it before anything
+     * else in main() runs.
+     */
+    if (argc >= 2 && strcmp(argv[1], "doctor") == 0) {
+        int doctor_verbose = 0;
+        for (int i = 2; i < argc; i++) {
+            if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0)
+                doctor_verbose = 1;
+        }
+        return doctor_run(doctor_verbose);
+    }
+
     print_banner();
 
     /*
