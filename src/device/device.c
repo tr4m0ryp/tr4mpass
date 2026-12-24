@@ -1,10 +1,9 @@
 /*
  * device.c -- Device detection and info querying via libimobiledevice.
  *
- * Extended from research_icloud0/src/device.c with CPID, ECID, MEID,
- * chip database integration, cellular detection, and DFU mode awareness.
+ * Queries lockdownd for device properties and resolves CPID against
+ * the chip database.
  */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
