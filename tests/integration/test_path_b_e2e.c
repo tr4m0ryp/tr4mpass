@@ -64,9 +64,13 @@ test_path_b_e2e_identity_manipulation_succeeds(void)
 
     mock_reset_all();
     dev = e2e_make_device_path_b_cellular();
-    dev.usb = fake_usb_handle();
+    /*
+     * Real Step 2 state: step_reboot_to_recovery() has already put the
+     * device in recovery mode and released the DFU handle, so dev.usb is
+     * NULL here.  Serial is read via libirecovery, not USB descriptors.
+     */
+    dev.usb = NULL;
     mock_irecv_set_device_info(0x1281, dev.ecid, current_serial);
-    stage_usb_serial_descriptor(current_serial);
 
     rc = path_b_manipulate_identity(&dev);
     ASSERT_EQ(rc, 0);
