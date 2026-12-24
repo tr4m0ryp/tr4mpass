@@ -121,8 +121,9 @@ handle_dfu_requirement() {
 # Exits: 1 if device is not in the support database
 gate_support() {
     if [ "$DEV_STATUS" = "UNSUPPORTED" ]; then
-        msg_err "This iPhone cannot be bypassed with this tool.\n  Only iPhones with A5-A11 chips are supported (iPhone 5s through iPhone X).\n  Your device was detected as: ${DEV_MODEL:-(unknown)} (chip ID: ${DEV_CPID:-(unknown)})"
-        msg_info "If you think this is a mistake:\n\n  Step 1: Try entering DFU mode again (screen must be completely black).\n\n  Step 2: Make sure the USB cable supports data transfer (not charge-only)."
+        msg_err "Could not identify your device.\n  Detected as: ${DEV_MODEL:-(unknown)} (chip ID: ${DEV_CPID:-(unknown)})"
+        msg_info "This tool supports:\n  - A5-A11 chips (iPhone 5s through iPhone X) on any iOS version\n  - A12+ chips (iPhone XS and newer) on iOS 12 through 26.1"
+        msg_info "If you think this is a mistake:\n\n  Step 1: Re-enter DFU mode (screen must be completely black).\n\n  Step 2: Make sure the USB cable supports data transfer (not charge-only)."
         exit 1
     fi
 
