@@ -44,8 +44,10 @@ require_file "ra1npoc" "$OUT_DIR/ra1npoc"
 require_file "pongoterm" "$OUT_DIR/pongoterm"
 
 echo "[4/3] building pongo_upload"
-clang -O2 -Wall -o "$OUT_DIR/pongo_upload" \
-    "$SELF_DIR/../tools/pongo_upload.c" \
+PONGO_DIR="$SELF_DIR/../tools/pongo_upload"
+clang -O2 -Wall -I"$PONGO_DIR" -o "$OUT_DIR/pongo_upload" \
+    "$PONGO_DIR/pongo_main.c" "$PONGO_DIR/pongo_usb.c" \
+    "$PONGO_DIR/pongo_xfer.c" \
     -framework CoreFoundation -framework IOKit >> "$LOG" 2>&1
 require_file "pongo_upload" "$OUT_DIR/pongo_upload"
 
