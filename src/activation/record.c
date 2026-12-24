@@ -20,6 +20,10 @@
 
 #define LOG_TAG "[record]"
 
+/* Buffer sizes for inline plist construction */
+#define ACCOUNT_TOKEN_BUF_SIZE  2048  /* XML AccountToken template buffer */
+#define ECID_STR_BUF_SIZE        32   /* decimal ECID string "18446..." */
+
 typedef int (*cert_extract_fn_t)(lockdownd_client_t, cert_blob_t *);
 
 /*
