@@ -121,9 +121,9 @@ static void print_module_diagnostics(const device_info_t *dev)
         log_error("[device] Your phone needs to be in DFU mode (black screen, no logo) for this to work.\n"
                   "[device]   See the DFU instructions above, or search online for 'enter DFU mode' + your iPhone model.");
     } else if (!dev->checkm8_vulnerable && dev->cpid != 0) {
-        /* A12+ detected -- the most common confusion (P3, P17) */
-        log_error("[device] This iPhone uses an %s chip (or newer), which cannot be bypassed with this tool.\n"
-                  "[device]   Only iPhones with A5-A11 chips are supported (iPhone 5s through iPhone X).\n"
+        /* A12+ detected but Path B probe rejected it */
+        log_error("[device] This iPhone uses an %s chip (A12+). Path B supports A12+ on iOS 12 through 26.1.\n"
+                  "[device]   iOS 26.2+ removed the factory activation commands Path B uses.\n"
                   "[device]   Your device was detected as: %s (chip ID: 0x%04X)",
                   dev->chip_name[0] ? dev->chip_name : "unknown chip",
                   dev->chip_name[0] ? dev->chip_name : "unknown chip",
