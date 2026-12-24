@@ -19,11 +19,11 @@
 void register_bypass_modules(void)
 {
     if (bypass_register(&path_a_module) < 0)
-        log_warn("[bypass] Failed to register Path A module");
+        log_warn(LOG_TAG " Failed to register Path A module");
     if (bypass_register(&path_b_module) < 0)
-        log_warn("[bypass] Failed to register Path B module");
+        log_warn(LOG_TAG " Failed to register Path B module");
     if (bypass_register(&path_c_module) < 0)
-        log_warn("[bypass] Failed to register Path C module");
+        log_warn(LOG_TAG " Failed to register Path C module");
     log_debug("Registered %d bypass module(s)", bypass_count());
 }
 
