@@ -148,8 +148,6 @@ static void close_pongo(void)
 	(*g_dev)->Release(g_dev);
 }
 
-static IOUSBInterfaceInterface245 **g_ifc;
-
 /* Control transfers go through the INTERFACE user client, mirroring
  * pongoterm (USBControlTransfer there = ControlRequest on
  * IOUSBInterfaceInterface245).  E9/E28: on M-series the device user
