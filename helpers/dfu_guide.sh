@@ -122,7 +122,7 @@ handle_dfu_requirement() {
 gate_support() {
     if [ "$DEV_STATUS" = "UNSUPPORTED" ]; then
         msg_err "Could not identify your device.\n  Detected as: ${DEV_MODEL:-(unknown)} (chip ID: ${DEV_CPID:-(unknown)})"
-        msg_info "This tool supports:\n  - A5-A11 chips (iPhone 5s through iPhone X) on any iOS version\n  - A12+ chips (iPhone XS and newer) on iOS 12 through 26.1"
+        msg_info "This tool supports:\n  - A5-A11 chips (iPhone 5s through iPhone X) on any iOS version\n  - A12/A13 chips (iPhone XS/11) via Path C (usbliter8, RP2350 hardware required)\n  - A12+ chips (iPhone XS and newer) on iOS 12 through 26.1 via Path B"
         msg_info "If you think this is a mistake:\n\n  Step 1: Re-enter DFU mode (screen must be completely black).\n\n  Step 2: Make sure the USB cable supports data transfer (not charge-only)."
         exit 1
     fi
