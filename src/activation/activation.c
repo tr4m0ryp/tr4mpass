@@ -210,7 +210,9 @@ int activation_submit_record(device_info_t *dev,
     mobileactivation_client_free(ma);
 
     if (err != MOBILEACTIVATION_E_SUCCESS) {
-        log_error("%s activate failed (error %d)", LOG_TAG, (int)err);
+        log_error("%s Failed to create activation record. This feature is "
+                  "not yet complete for this device/iOS combination. "
+                  "(error %d)", LOG_TAG, (int)err);
         return -1;
     }
 
