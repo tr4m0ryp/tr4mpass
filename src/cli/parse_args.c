@@ -83,6 +83,7 @@ int parse_args(int argc, char *argv[], cli_opts_t *opts)
                   opts->probe_albert   = 1; break;
         case 'a': opts->force_path_a   = 1; break;
         case 'b': opts->force_path_b   = 1; break;
+        case 'c': opts->force_path_c   = 1; break;
         case OPT_CPID: {
             char *end = NULL;
             unsigned long val = strtoul(optarg, &end, 16);
