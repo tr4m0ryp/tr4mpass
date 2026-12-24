@@ -127,9 +127,21 @@ main() {
         fi
 
         msg_ok "Device is supported. Ready to proceed."
-        printf "${BOLD}Press Enter to start bypass...${RESET}"
-        read -r
     fi
+
+    # ------------------------------------------------------------ #
+    # Pre-bypass warning: tethered nature + cellular limitations.    #
+    # ------------------------------------------------------------ #
+    printf '\n'
+    msg_warn "--- IMPORTANT ---"
+    msg_warn "This bypass is TETHERED: it is lost on every reboot."
+    case "${DEV_BYPASS:-}" in
+        *"Path A"*)
+            msg_warn "On A7/A8 devices: cellular, iMessage, and FaceTime will not work after bypass."
+            ;;
+    esac
+    printf "${BOLD}Press Enter to continue or Ctrl+C to cancel.${RESET}\n"
+    read -r _
 
     echo ""
     msg_info "Starting the bypass process..."

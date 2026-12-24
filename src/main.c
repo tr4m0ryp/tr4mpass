@@ -285,6 +285,15 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    /* Pre-bypass warning: tethered + cellular limitations. */
+    printf("\n");
+    log_warn("--- IMPORTANT ---");
+    log_warn("This bypass is TETHERED: it is lost on every reboot.");
+    if (dev.checkm8_vulnerable)
+        log_warn("On A7/A8 devices: cellular, iMessage, and FaceTime "
+                 "will not work after bypass.");
+    printf("\n");
+
     log_info("Executing module: %s", mod->name);
     ret = bypass_execute(mod, &dev);
     if (ret == 0) {
