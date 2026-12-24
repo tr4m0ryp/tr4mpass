@@ -21,6 +21,14 @@ readonly DEVICE_POLL_INTERVAL=2
 # check_dfu -- Test whether an Apple DFU-mode device is on the USB bus.
 # Returns: 0 if found, 1 otherwise
 check_dfu() {
+    # Primary probe: irecovery talks to the DFU device via libusb directly.
+    # Newer macOS builds no longer list DFU devices in system_profiler, so
+    # keep this first and use the platform checks below as fallback.
+    if command -v irecovery >/dev/null 2>&1 &&
+       irecovery -q 2>/dev/null | grep -q "^MODE: DFU"; then
+        return 0
+    fi
+
     case "$DETECTED_OS" in
         macos)
             # macOS 26+ replaced SPUSBDataType with SPUSBHostDataType.
