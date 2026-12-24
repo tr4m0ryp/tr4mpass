@@ -62,13 +62,13 @@ int afc_connect_service(device_info_t *dev, afc_client_t *client,
     afc_error_t aerr;
 
     if (!dev || !dev->lockdown || !client || !service_name) {
-        log_error("[afc] Invalid arguments to afc_connect_service");
+        log_error(LOG_TAG "Invalid arguments to afc_connect_service");
         return -1;
     }
 
     lerr = lockdownd_start_service(dev->lockdown, service_name, &svc);
     if (lerr != LOCKDOWN_E_SUCCESS || !svc) {
-        log_error("[afc] Could not start service '%s': %s",
+        log_error(LOG_TAG "Could not start service '%s': %s",
                   service_name, lockdownd_strerror(lerr));
         return -1;
     }
@@ -77,7 +77,7 @@ int afc_connect_service(device_info_t *dev, afc_client_t *client,
     lockdownd_service_descriptor_free(svc);
 
     if (aerr != AFC_E_SUCCESS) {
-        log_error("[afc] afc_client_new failed: %s", afc_err_str(aerr));
+        log_error(LOG_TAG "afc_client_new failed: %s", afc_err_str(aerr));
         return -1;
     }
 
@@ -104,13 +104,13 @@ int afc_write_file(afc_client_t client, const char *path,
     afc_error_t err;
 
     if (!client || !path || !data) {
-        log_error("[afc] Invalid arguments to afc_write_file");
+        log_error(LOG_TAG "Invalid arguments to afc_write_file");
         return -1;
     }
 
     err = afc_file_open(client, path, AFC_FOPEN_WR, &handle);
     if (err != AFC_E_SUCCESS) {
-        log_error("[afc] Cannot open '%s' for writing: %s",
+        log_error(LOG_TAG "Cannot open '%s' for writing: %s",
                   path, afc_err_str(err));
         return -1;
     }
@@ -119,7 +119,7 @@ int afc_write_file(afc_client_t client, const char *path,
     afc_file_close(client, handle);
 
     if (err != AFC_E_SUCCESS) {
-        log_error("[afc] Write to '%s' failed: %s", path, afc_err_str(err));
+        log_error(LOG_TAG "Write to '%s' failed: %s", path, afc_err_str(err));
         return -1;
     }
 
@@ -134,13 +134,13 @@ int afc_read_file(afc_client_t client, const char *path,
     afc_error_t err;
 
     if (!client || !path || !buf || max_len == 0) {
-        log_error("[afc] Invalid arguments to afc_read_file");
+        log_error(LOG_TAG "Invalid arguments to afc_read_file");
         return -1;
     }
 
     err = afc_file_open(client, path, AFC_FOPEN_RDONLY, &handle);
     if (err != AFC_E_SUCCESS) {
-        log_error("[afc] Cannot open '%s' for reading: %s",
+        log_error(LOG_TAG "Cannot open '%s' for reading: %s",
                   path, afc_err_str(err));
         return -1;
     }
@@ -169,17 +169,17 @@ int afc_list_dir(afc_client_t client, const char *path)
     int count = 0;
 
     if (!client || !path) {
-        log_error("[afc] Invalid arguments to afc_list_dir");
+        log_error(LOG_TAG "Invalid arguments to afc_list_dir");
         return -1;
     }
 
     err = afc_read_directory(client, path, &entries);
     if (err != AFC_E_SUCCESS) {
-        log_error("[afc] Cannot list '%s': %s", path, afc_err_str(err));
+        log_error(LOG_TAG "Cannot list '%s': %s", path, afc_err_str(err));
         return -1;
     }
 
-    log_info("[afc] Directory listing of '%s':", path);
+    log_info(LOG_TAG "Directory listing of '%s':", path);
     for (int i = 0; entries[i] != NULL; i++) {
         /* Skip . and .. */
         if (strcmp(entries[i], ".") == 0 || strcmp(entries[i], "..") == 0)
@@ -187,7 +187,7 @@ int afc_list_dir(afc_client_t client, const char *path)
         log_info("  %s", entries[i]);
         count++;
     }
-    log_info("[afc] %d entries", count);
+    log_info(LOG_TAG "%d entries", count);
 
     afc_dictionary_free(entries);
     return count;
@@ -217,13 +217,13 @@ int afc_remove_file(afc_client_t client, const char *path)
     afc_error_t err;
 
     if (!client || !path) {
-        log_error("[afc] Invalid arguments to afc_remove_file");
+        log_error(LOG_TAG "Invalid arguments to afc_remove_file");
         return -1;
     }
 
     err = afc_remove_path(client, path);
     if (err != AFC_E_SUCCESS) {
-        log_error("[afc] Cannot remove '%s': %s", path, afc_err_str(err));
+        log_error(LOG_TAG "Cannot remove '%s': %s", path, afc_err_str(err));
         return -1;
     }
 
