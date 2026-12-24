@@ -278,10 +278,16 @@ int main(int argc, char *argv[])
 
     log_info("Executing module: %s", mod->name);
     ret = bypass_execute(mod, &dev);
-    if (ret == 0)
+    if (ret == 0) {
         printf("\n[+] Done! The bypass completed successfully.\n");
-    else
-        printf("\n[-] The bypass did not complete (error code: %d). Try again, or check your USB connection.\n", ret);
+    } else {
+        char diag[128];
+        snprintf(diag, sizeof(diag), "Bypass module '%s' failed (error %d)",
+                 mod->name, ret);
+        err_ctx(ERR_EXPLOIT_FAILED, diag,
+                "Re-check DFU mode and cable/port, or retry with "
+                "--force-path-a/--force-path-b or --cpid/--ecid overrides");
+    }
 
     cleanup(&dev);
     return (ret == 0) ? 0 : 1;
