@@ -127,9 +127,9 @@ static int step_activate(device_info_t *dev, plist_t response)
     log_info("[path_b] Activating device with session...");
     rc = session_activate(dev, record, response);
     if (rc != 0) {
-        log_error("[path_b] Session activation failed. Path B activation "
-                  "is experimental and incomplete. The bypass reached the "
-                  "setup screen but cannot complete activation.");
+        log_error("[path_b] Session activation failed. "
+                  "If running iOS 26.2+, Apple removed the factory activation "
+                  "commands this path uses. iOS 12-26.1 is supported.");
         record_free(record);
         return -1;
     }
