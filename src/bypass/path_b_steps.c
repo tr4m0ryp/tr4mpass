@@ -245,10 +245,9 @@ int step_check_jailbreak(device_info_t *dev)
     plist_free(state);
 
     if (!is_jailbroken) {
-        log_error("[path_b] PATH B REQUIRES JAILBREAK");
-        log_error("[path_b] Your device does not appear to be jailbroken, "
-                  "or mobileactivationd is not patched. Path B cannot work "
-                  "without a patched daemon that accepts local responses.");
+        log_error("[path_b] Path B requires a jailbroken device with "
+                  "patched mobileactivationd. Without it, session "
+                  "activation will always fail.");
         return -1;
     }
 
