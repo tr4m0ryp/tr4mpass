@@ -109,14 +109,14 @@ static int step_detect_signal(device_info_t *dev)
 }
 
 /*
- * step_activate -- Step 8/10: build A12+ record and activate with session.
+ * step_activate -- Step 9/10: build A12+ record and activate with session.
  */
 static int step_activate(device_info_t *dev, plist_t response)
 {
     plist_t record = NULL;
     int     rc;
 
-    log_info("[path_b] Step 8/10: Building A12+ activation record...");
+    log_info("[path_b] Step 9/10: Building A12+ activation record...");
     record = record_build_a12(dev);
     if (!record) {
         log_error("[path_b] Failed to build A12+ activation record. "
