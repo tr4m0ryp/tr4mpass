@@ -13,8 +13,7 @@
 #include "bypass/bypass.h"
 #include "bypass/path_a.h"
 #include "bypass/path_b.h"
-#include "activation/session.h"
-#include "activation/activation.h"
+/* activation/session.h and activation/activation.h moved to cli/subcommands.c */
 #include "util/log.h"
 #include "util/env_config.h"
 #include "cli/cli_flags.h"
