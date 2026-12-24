@@ -295,7 +295,7 @@ int main(int argc, char *argv[])
                  mod->name, ret);
         err_ctx(ERR_EXPLOIT_FAILED, diag,
                 "Re-check DFU mode and cable/port, or retry with "
-                "--force-path-a/--force-path-b or --cpid/--ecid overrides");
+                "--force-path-a/--force-path-b/--force-path-c or --cpid/--ecid overrides");
     }
 
     cleanup(&dev);

@@ -399,6 +399,21 @@ A potential bypass vector has been identified through **VU#346053**, an unpatche
 
 ---
 
+## Related Projects & Credits
+
+**Hardware-Assisted Bypass (Path C):**
+- [usbliter8](https://github.com/paradigmshift-dev/usbliter8) by Paradigm Shift (June 2026): unpatchable SecureROM exploit for A12/A13 chips. Requires RP2350 microcontroller and DFU mode. tr4mpass v2.2+ can use a usbliter8-exploited device for activation bypass via Path C. See the usbliter8 repository for setup instructions.
+
+**Community Ports:**
+- [Windows/MSYS2 native port](https://github.com/tling0001/tr4mpass-windows-msys2) by tling0001: full native Windows support using MSYS2 UCRT64 and high-resolution timers. Too invasive to merge (30 files modified), maintained as a separate fork for users who need native Windows without WSL.
+
+**Acknowledgments:**
+- [gaster](https://github.com/0x7ff/gaster): A11 stall timing (10-50ms range) adopted in v2.1.1. Apache 2.0 licensed.
+- [ipwndfu](https://github.com/axi0mX/ipwndfu) by axi0mX: original checkm8 proof of concept.
+- [checkm8](https://theapplewiki.com/wiki/Checkm8_Exploit) by axi0mX: the bootROM vulnerability that makes Path A possible.
+
+---
+
 ## References
 
 ### Open-Source Tools and Libraries
