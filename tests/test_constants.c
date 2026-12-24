@@ -8,7 +8,7 @@
 
 static void test_retry_constant(void)
 {
-    ASSERT_EQ(MAX_EXPLOIT_TRIES, 3);
+    ASSERT_EQ(MAX_EXPLOIT_TRIES, 5);
 }
 
 static void test_reconnect_delay(void)
