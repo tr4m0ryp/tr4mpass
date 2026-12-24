@@ -255,8 +255,8 @@ int cert_extract_account_token_certificate(lockdownd_client_t client,
         return 0;
     }
 
-    log_error("%s AccountTokenCertificate extraction failed (all sources)",
-              LOG_TAG);
+    log_error("%s Could not extract AccountTokenCertificate from any source. "
+              "Device may not be in the expected state.", LOG_TAG);
     return -1;
 }
 
