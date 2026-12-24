@@ -155,7 +155,7 @@ int session_device_activation_online(device_info_t *dev,
     (void)dev;
 
     if (!activation_info || !activation_record) {
-        log_error("[session_online] NULL args to device_activation_online");
+        log_error(LOG_TAG " NULL args to device_activation_online");
         return -1;
     }
     *activation_record = NULL;
