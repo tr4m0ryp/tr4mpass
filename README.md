@@ -128,7 +128,7 @@ The offline activation path in mobileactivationd does not enforce these fields. 
 **Limitations:** tethered (lost on reboot). Cellular service is preserved on all A12+ devices.
 
 ```mermaid
-flowchart TD
+flowchart LR
     classDef start fill:#2d6a4f,stroke:#1b4332,color:#fff
     classDef usb fill:#1d3557,stroke:#0d1b2a,color:#fff
     classDef session fill:#6a1b9a,stroke:#4a148c,color:#fff
@@ -137,36 +137,29 @@ flowchart TD
     classDef note fill:#fff3cd,stroke:#856404,color:#333
 
     subgraph USB["USB Phase"]
-        A[Device in DFU Mode]:::start
-        B[Reboot to Recovery<br/>USB control transfer,<br/>poll PID 0x1281]:::usb
-        C[Read device serial via USB<br/>append PWND:checkm8 marker]:::usb
-        D[Reboot to Normal iOS<br/>poll lockdownd]:::usb
+        A[DFU Mode]:::start
+        B[Recovery mode<br/>poll PID 0x1281]:::usb
+        C[Tag serial with<br/>PWND marker]:::usb
     end
 
     subgraph SESSION["Session Phase"]
-        E[Detect cellular vs WiFi<br/>from IMEI/MEID presence]:::session
-        F[Request session info<br/>CreateTunnel1SessionInfoRequest]:::session
-        G[DRM handshake<br/>echo HandshakeRequestMessage,<br/>empty FDRBlob/SUInfo/serverKP]:::session
-        H[Request activation info<br/>BasebandWaitCount=90]:::session
-        I[Build activation record<br/>AccountToken, certs, ECID, ChipID<br/>SessionMode=true]:::session
+        D[Boot to iOS<br/>detect cellular]:::session
+        E[Session info +<br/>DRM handshake]:::session
+        F[Build activation record<br/>empty SEP fields,<br/>SessionMode=true]:::session
     end
 
     subgraph FINAL["Finalize"]
-        J[Activate device<br/>mobileactivation session call]:::finalize
-        K[Deletescript cleanup<br/>iOS-version-aware]:::finalize
-        L[Verify activation state]:::finalize
-        M[Device activated]:::done
+        G[Activate + cleanup<br/>deletescript]:::finalize
+        H[Activated<br/>tethered]:::done
     end
 
-    A --> B --> C --> D --> E
-    E --> F --> G --> H --> I
-    I --> J --> K --> L --> M
+    A --> B --> C --> D --> E --> F --> G --> H
 
-    N["SEP-sealed fields (FairPlayKeyData,<br/>RKCData, SepNonce) left empty.<br/>Patched mobileactivationd accepts<br/>them in offline session mode."]:::note
-    O["iOS 26.2+ BLOCKED: Apple removed<br/>factory activation commands and<br/>added nonce enforcement."]:::note
+    N["SEP fields empty: FairPlayKeyData,<br/>RKCData, SepNonce. Accepted in<br/>offline session mode."]:::note
+    O["iOS 26.2+: BLOCKED"]:::note
 
-    I -.- N
-    M -.- O
+    F -.- N
+    H -.- O
 ```
 
 ### Path C: usbliter8-Assisted (A12/A13)
