@@ -13,6 +13,8 @@
 #include "device/device.h"
 #include "util/log.h"
 
+#define LOG_TAG "[path_c]"
+
 /* CPIDs with a public usbliter8 PoC (per upstream README, June 2026). */
 #define CPID_S4S5    0x8006
 #define CPID_A12     0x8020
