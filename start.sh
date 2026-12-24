@@ -179,7 +179,7 @@ main() {
     fi
 
     # Run binary (not exec so we can clean up usbipd afterwards).
-    "$BINARY" "${run_args[@]}"
+    "$BINARY" ${run_args[@]+"${run_args[@]}"}
     _rc=$?
     stop_usbipd_auto_attach
     exit $_rc
