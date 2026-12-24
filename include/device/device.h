@@ -33,8 +33,6 @@ typedef struct {
     idevice_t           handle;
     lockdownd_client_t  lockdown;
 
-    /* --- New fields (task 004) --- */
-
     /* Chip identification */
     uint32_t cpid;                             /* numeric chip ID (e.g. 0x8010)  */
     uint64_t ecid;                             /* exclusive chip ID              */
