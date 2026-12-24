@@ -8,6 +8,8 @@
 #include "bypass/path_a_ssh_internal.h"
 #include "util/log.h"
 
+#define LOG_TAG "[path_a_ssh]"
+
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
