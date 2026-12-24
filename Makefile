@@ -70,6 +70,8 @@ clean:
 	find src -name '*.o' -delete
 	rm -f $(TARGET) $(TEST_TARGET) $(MOCK_TARGET) .build-flags $(CHIP_DB_CANARY_BIN)
 	find tests -name '*.o' -delete 2>/dev/null || true
+	find src -name '*.d' -delete
+	find tests -name '*.d' -delete 2>/dev/null || true
 
 # ------------------------------------------------------------------ #
 # Chip DB integrity canary (T5, issue #53).                          #
