@@ -75,6 +75,10 @@ static int path_b_probe(device_info_t *dev)
  * step_manipulate_identity -- Step 2/10: set PWND marker in serial-number
  * via iRecovery setenv. Device must be in recovery mode at this point
  * (step_reboot_to_recovery() must have run first).
+ *
+ * Accepts both PATH_B_ID_DESCRIPTOR_CONFIRMED (0) and
+ * PATH_B_ID_ENVVAR_ONLY (1) as success -- the bypass flow continues
+ * in both cases.  Only PATH_B_ID_ERROR (-1) is fatal.
  */
 static int step_manipulate_identity(device_info_t *dev)
 {
@@ -83,12 +87,16 @@ static int step_manipulate_identity(device_info_t *dev)
     log_info("[path_b] Step 2/10: Manipulating device identity in recovery mode...");
 
     rc = path_b_manipulate_identity(dev);
-    if (rc != 0) {
+    if (rc == PATH_B_ID_ERROR) {
         log_error("[path_b] Identity manipulation failed");
         return -1;
     }
 
-    log_info("[path_b] Identity manipulation succeeded");
+    if (rc == PATH_B_ID_DESCRIPTOR_CONFIRMED)
+        log_info("[path_b] Identity manipulation succeeded (descriptor confirmed)");
+    else
+        log_info("[path_b] Identity manipulation succeeded (env-var only)");
+
     return 0;
 }
 
