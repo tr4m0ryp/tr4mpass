@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "activation/activation.h"
+#include "compat/plist_compat.h"
 #include "util/log.h"
 
 #define LOG_TAG "[activation]"
