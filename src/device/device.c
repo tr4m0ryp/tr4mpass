@@ -280,10 +280,6 @@ void device_print_info(const device_info_t *dev)
     printf("-------------------------\n\n");
 }
 
-/* ------------------------------------------------------------------ */
-/* device_free                                                        */
-/* ------------------------------------------------------------------ */
-
 void device_free(device_info_t *dev)
 {
     if (!dev) return;
