@@ -18,6 +18,7 @@
 #include "util/log.h"
 #include "util/env_config.h"
 #include "cli/cli_flags.h"
+#include "cli/subcommands.h"
 
 typedef struct {
     int verbose;
