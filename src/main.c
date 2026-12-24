@@ -62,16 +62,10 @@ static int detect_device(device_info_t *dev, const cli_opts_t *opts)
     /* DIAG: improved device-not-found message (P4, P5) */
     log_info("No DFU device found, trying normal mode...");
     if (device_detect(dev) < 0) {
-        log_error("[device] No phone was found.\n"
-                  "  Step 1: Make sure you are using a data cable (not a charging-only cable).\n"
-                  "  Step 2: Put your phone in DFU mode (the screen should be completely black, no Apple logo).\n"
-                  "  Step 3: Try a different USB port. Avoid USB hubs.");
-#ifdef __linux__
-        log_error("[device] On Linux: try running with sudo, or set up USB permissions "
-                  "(see the included 99-apple-dfu.rules file).\n"
-                  "[device]   On WSL (Windows Subsystem for Linux): share your phone's USB using the USB sharing tool.");
-#endif
-        return -1;
+        return err_ctx(ERR_DEVICE_UNSEEN,
+                       "No phone was found on USB",
+                       "Use a data cable (not charge-only), put your phone in "
+                       "DFU mode (black screen, no logo), and try a different USB port");
     }
     if (device_query_info(dev) < 0)
         log_warn("[device] Could not read all phone details, but enough to continue");
