@@ -119,7 +119,7 @@ static int step_activate(device_info_t *dev, plist_t response)
     record = record_build_a12(dev);
     if (!record) {
         log_error("[path_b] Failed to build A12+ activation record. "
-                  "Path B activation is experimental and incomplete.");
+                  "Check that iOS version is 26.1 or earlier (26.2+ removed factory activation commands).");
         return -1;
     }
     log_info("[path_b] Activation record built");
