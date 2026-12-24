@@ -228,6 +228,11 @@ path_a_execute(device_info_t *dev)
         return -1;
     }
 
+    if (stop_after == 6) {
+        log_info(LOG_TAG "staged run: stopping after step 6 (TR4MPASS_STOP_AFTER)");
+        return 0;
+    }
+
     /* Step 7: Run deletescript cleanup */
     log_info(LOG_TAG "[7/8] Running deletescript cleanup");
     ret = deletescript_run(dev);
