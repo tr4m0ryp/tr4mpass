@@ -205,53 +205,37 @@ int step_reboot_to_normal(device_info_t *dev)
 }
 
 /*
- * step_check_jailbreak -- Step 4/10: check if device has patched
- * mobileactivationd.  Path B REQUIRES a jailbroken device with a patched
- * daemon; without it, session activation always fails with error -5.
- *
- * Must be called AFTER step_reboot_to_normal() because session_get_info()
- * needs dev->handle (idevice connection) which exists only in normal mode.
+ * step_check_jailbreak -- Step 4/10: probe for patched mobileactivationd.
+ * Called AFTER step_reboot_to_normal(); needs dev->handle (normal mode).
  */
 int step_check_jailbreak(device_info_t *dev)
 {
     plist_t state = NULL;
-    plist_t jb_marker = NULL;
-    int is_jailbroken = 0;
+    int patched = 0;
 
     log_info("[path_b] Step 4/10: Checking jailbreak status...");
 
     if (!dev || !dev->handle) {
-        log_error("[path_b] No device handle -- not connected in normal mode");
+        log_error("[path_b] No device handle -- not in normal mode");
         return -1;
     }
-
     if (session_get_info(dev, &state) != 0 || !state) {
-        log_error("[path_b] Cannot retrieve session info -- device not ready");
+        log_error("[path_b] Cannot retrieve session info");
         return -1;
     }
 
-    /* On a patched mobileactivationd, session_info often contains extra
-     * fields.  serverKP in the initial session info hints at a patched
-     * daemon, though its absence is not conclusive. */
-    jb_marker = plist_dict_get_item(state, "serverKP");
-    if (jb_marker) {
-        log_info("[path_b] serverKP present -- daemon may be patched");
-        is_jailbroken = 1;
-    } else {
-        log_warn("[path_b] serverKP NOT in session info -- daemon likely stock");
-        log_warn("[path_b] Path B requires patched mobileactivationd");
-    }
-
+    /* serverKP in the initial session_info hints at a patched daemon. */
+    patched = plist_dict_get_item(state, "serverKP") != NULL;
     plist_free(state);
 
-    if (!is_jailbroken) {
+    if (!patched) {
         log_error("[path_b] Path B requires a jailbroken device with "
                   "patched mobileactivationd. Without it, session "
                   "activation will always fail.");
         return -1;
     }
 
-    log_info("[path_b] Jailbreak check passed -- proceeding with Path B");
+    log_info("[path_b] Jailbreak check passed");
     return 0;
 }
 
