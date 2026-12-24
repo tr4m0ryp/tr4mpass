@@ -79,8 +79,8 @@ test_path_b_e2e_identity_manipulation_succeeds(void)
      * The mock doesn't update the USB descriptor on setenv, so we
      * expect ENVVAR_ONLY in the test harness.  PATH_B_ID_ERROR (-1)
      * would be a failure. */
-    ASSERT_TRUE(rc == PATH_B_ID_DESCRIPTOR_CONFIRMED ||
-                rc == PATH_B_ID_ENVVAR_ONLY);
+    ASSERT(rc == PATH_B_ID_DESCRIPTOR_CONFIRMED ||
+           rc == PATH_B_ID_ENVVAR_ONLY);
 
     for (i = 0; i < mock_get_call_count(); i++) {
         const char *line = mock_get_call_log(i);
