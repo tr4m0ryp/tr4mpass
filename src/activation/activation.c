@@ -245,7 +245,8 @@ int activation_submit_record_with_session(device_info_t *dev,
     mobileactivation_client_free(ma);
 
     if (err != MOBILEACTIVATION_E_SUCCESS) {
-        log_error("%s activate_with_session failed (error %d)",
+        log_error("%s Failed to create activation record (session mode). "
+                  "Not yet complete for this device/iOS. (error %d)",
                   LOG_TAG, (int)err);
         return -1;
     }
