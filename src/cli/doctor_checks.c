@@ -5,7 +5,7 @@
  * doctor_run_capture() from doctor.c via doctor_internal.h.
  */
 
-static const char *LOG_TAG = "[doctor]";
+static const char *LOG_TAG __attribute__((unused)) = "[doctor]";
 
 #include "cli/doctor_internal.h"
 #include "compat/plist_compat.h"
@@ -17,9 +17,6 @@ static const char *LOG_TAG = "[doctor]";
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-
-/* Suppress unused-variable warning for LOG_TAG. */
-static void doctor_checks_use_tag_(void) { (void)LOG_TAG; }
 
 /* ------------------------------------------------------------------ */
 /* pkg-config dependencies                                            */
