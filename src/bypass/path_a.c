@@ -162,6 +162,11 @@ path_a_execute(device_info_t *dev)
         return -1;
     }
 
+    if (stop_after == 1) {
+        log_info(LOG_TAG "staged run: stopping after step 1 (TR4MPASS_STOP_AFTER)");
+        return 0;
+    }
+
     /* Step 2: Verify PWND state */
     log_info(LOG_TAG "[2/8] Verifying pwned DFU state");
     ret = checkm8_verify_pwned(dev);
