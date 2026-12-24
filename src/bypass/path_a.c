@@ -15,6 +15,7 @@
 #include "activation/activation.h"
 #include "activation/record.h"
 #include "util/log.h"
+#include "util/env_config.h"
 
 #include "bypass/path_a_internal.h"
 
