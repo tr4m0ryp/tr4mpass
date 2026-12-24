@@ -248,9 +248,9 @@ flowchart TD
 ```
 start.sh                    Guided wrapper (OS detection, dependency install, DFU guide)
   main.c                    CLI, device detection, automatic path selection
-    Path A    Path B        Bypass strategies (selected by CPID)
-    checkm8   identity      Exploit / identity manipulation
-    jailbreak session       Activation protocol
+    Path A    Path B    Path C    Bypass strategies (selected by CPID + hardware)
+    checkm8   identity  usbliter8 Exploit / identity manipulation
+    jailbreak session   handoff   Activation protocol
   DFU protocol              Low-level USB DFU transfers
   activation record         Record builder, session client, online client
   deletescript              iOS-version-aware cleanup
