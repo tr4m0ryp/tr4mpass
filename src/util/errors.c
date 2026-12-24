@@ -10,10 +10,6 @@ static const char *LOG_TAG = "[errors]";
 #include "util/errors.h"
 #include "util/log.h"
 
-/* Suppress unused-variable warning when LOG_TAG is only present for
- * convention compliance (doctor, errors -- small modules). */
-(void)LOG_TAG;
-
 const char *err_category_str(tr4_err_t category)
 {
     switch (category) {
