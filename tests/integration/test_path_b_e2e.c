@@ -1,7 +1,7 @@
 /*
  * test_path_b_e2e.c -- End-to-end Path B (A12+) pipeline tests.
  *
- * Two boundaries matter for Path B.  First, identity manipulation (DFU
+ * Two boundaries matter for Path B.  First, identity manipulation (recovery
  * read + recovery setenv) is expected to work on real hardware -- iBoot
  * accepts the PWND marker.  Second, activation itself is blocked by the
  * SEP nonce barrier documented in 26.3-vulnerability.md; FairPlayKeyData,
