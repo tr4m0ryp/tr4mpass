@@ -272,7 +272,8 @@ int cert_extract_unique_device_certificate(lockdownd_client_t client,
     rc = lookup_blob(client, DOMAIN_ACTIVATION,
                      "UniqueDeviceCertificate", out);
     if (rc != 0) {
-        log_error("%s UniqueDeviceCertificate extraction failed", LOG_TAG);
+        log_error("%s Could not extract UniqueDeviceCertificate. Device may "
+                  "not be in the expected state.", LOG_TAG);
         return -1;
     }
     log_info("%s Extracted UniqueDeviceCertificate (%zu bytes)",
