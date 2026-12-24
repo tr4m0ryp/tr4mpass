@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <errno.h>
 #include <inttypes.h>
 #include <unistd.h>
 #include "device/usb_dfu.h"
@@ -105,15 +106,13 @@ static int try_read_serial_descriptor(libusb_device_handle *handle,
     if (index == 0) return LIBUSB_ERROR_INVALID_PARAM;
 
     for (attempt = 0; attempt < USB_SERIAL_READ_RETRIES; attempt++) {
-        ret = libusb_get_string_descriptor_ascii(handle, index,
-                                                 buf, (int)buf_len);
-        if (ret > 0) break;
-        if (ret == 0 || ret == LIBUSB_ERROR_TIMEOUT) {
-            int fb = read_string_descriptor_utf16_ascii(handle, index, buf, buf_len);
-            if (fb > 0) return fb;
-        }
-        if (ret >= 0) break;
-        if (ret != LIBUSB_ERROR_PIPE && ret != LIBUSB_ERROR_TIMEOUT) break;
+        ret = read_string_descriptor_utf16_ascii(handle, index, buf, buf_len);
+        if (ret > 0)
+            break;
+        if (ret >= 0)
+            break;
+        if (ret != LIBUSB_ERROR_PIPE && ret != LIBUSB_ERROR_TIMEOUT)
+            break;
         if (attempt < USB_SERIAL_READ_RETRIES - 1) {
             log_warn("serial descriptor read at idx %u: %s (attempt %d/%d, retrying)",
                      (unsigned)index, libusb_strerror(ret),
