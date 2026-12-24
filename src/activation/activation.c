@@ -91,7 +91,8 @@ int activation_get_state(device_info_t *dev, char *buf, size_t buf_len)
         plist_to_xml(state, &xml, &xml_len);
         if (xml) {
             snprintf(buf, buf_len, "(plist) %.*s",
-                     (int)(buf_len - 10 < xml_len ? buf_len - 10 : xml_len),
+                     (int)(buf_len - PLIST_PREFIX_LEN < xml_len
+                           ? buf_len - PLIST_PREFIX_LEN : xml_len),
                      xml);
             plist_mem_free(xml);
         }
