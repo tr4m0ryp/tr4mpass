@@ -163,3 +163,95 @@ int dfu_send_data(libusb_device_handle *dev, const void *data, size_t len)
 
 int dfu_reset_to_idle(libusb_device_handle *dev)
 { (void)dev; return 0; }
+
+/* ------------------------------------------------------------------ */
+/* src/device/usb_dfu.c -- usb_dfu_reopen                             */
+/* ------------------------------------------------------------------ */
+
+int usb_dfu_reopen(libusb_device_handle **handle)
+{
+    (void)handle;
+    mock_log_append("usb_dfu_reopen");
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* src/exploit/iokit_usb.c -- IOKit stubs (Apple platforms only)       */
+/* ------------------------------------------------------------------ */
+
+#if defined(__APPLE__)
+#include "exploit/iokit_usb.h"
+
+int  iokit_usb_activate(void)   { return 0; }
+void iokit_usb_deactivate(void) {}
+int  iokit_usb_is_active(void)  { return 0; }
+
+int iokit_usb_ctrl_transfer(uint8_t bmrt, uint8_t breq,
+                            uint16_t wval, uint16_t widx,
+                            void *data, uint16_t wlen,
+                            unsigned int timeout_ms)
+{ (void)bmrt; (void)breq; (void)wval; (void)widx;
+  (void)data; (void)wlen; (void)timeout_ms; return 0; }
+
+int iokit_usb_abort_pipe_zero(void)  { return 0; }
+
+int iokit_usb_read_serial(char *buf, size_t len)
+{ if (buf && len > 0) buf[0] = '\0'; return 0; }
+
+int iokit_usb_reset_device(void)   { return 0; }
+int iokit_usb_reenumerate(void)    { return 0; }
+int iokit_usb_recover_bus(void)    { return 0; }
+
+int iokit_usb_ctrl_transfer_async_abort(uint8_t bmrt, uint8_t breq,
+                                        uint16_t wval, uint16_t widx,
+                                        void *data, uint16_t wlen,
+                                        unsigned int async_ms,
+                                        unsigned int abort_ms)
+{ (void)bmrt; (void)breq; (void)wval; (void)widx;
+  (void)data; (void)wlen; (void)async_ms; (void)abort_ms; return 0; }
+
+int  iokit_usb_iface_activate(void)   { return 0; }
+void iokit_usb_iface_deactivate(void) {}
+
+int iokit_usb_ctrl_transfer_iface(uint8_t bmrt, uint8_t breq,
+                                  uint16_t wval, uint16_t widx,
+                                  void *data, uint16_t wlen,
+                                  unsigned int timeout_ms)
+{ (void)bmrt; (void)breq; (void)wval; (void)widx;
+  (void)data; (void)wlen; (void)timeout_ms; return 0; }
+#endif /* __APPLE__ */
+
+/* ------------------------------------------------------------------ */
+/* src/exploit/usb_raw.c -- raw transfer stubs                        */
+/* ------------------------------------------------------------------ */
+
+int usb_ctrl_transfer_raw(libusb_device_handle *dev,
+                          uint8_t bmrt, uint8_t breq,
+                          uint16_t wval, uint16_t widx,
+                          unsigned char *data, uint16_t wlen,
+                          unsigned int timeout_ms)
+{ (void)dev; (void)bmrt; (void)breq; (void)wval; (void)widx;
+  (void)data; (void)wlen; (void)timeout_ms; return 0; }
+
+int usb_ctrl_transfer_no_data_raw(libusb_device_handle *dev,
+                                  uint8_t bmrt, uint8_t breq,
+                                  uint16_t wval, uint16_t widx,
+                                  unsigned int timeout_ms)
+{ (void)dev; (void)bmrt; (void)breq; (void)wval; (void)widx;
+  (void)timeout_ms; return 0; }
+
+int usb_ctrl_transfer_async(libusb_device_handle *dev,
+                            uint8_t bmrt, uint8_t breq,
+                            uint16_t wval, uint16_t widx,
+                            unsigned char *data, uint16_t wlen,
+                            unsigned int timeout_ms)
+{ (void)dev; (void)bmrt; (void)breq; (void)wval; (void)widx;
+  (void)data; (void)wlen; (void)timeout_ms; return 0; }
+
+int usb_ctrl_transfer_async_ret(libusb_device_handle *dev,
+                                uint8_t bmrt, uint8_t breq,
+                                uint16_t wval, uint16_t widx,
+                                unsigned char *data, uint16_t wlen,
+                                unsigned int timeout_ms)
+{ (void)dev; (void)bmrt; (void)breq; (void)wval; (void)widx;
+  (void)data; (void)wlen; (void)timeout_ms; return 0; }
