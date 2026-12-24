@@ -140,8 +140,10 @@ main() {
             msg_warn "On A7/A8 devices: cellular, iMessage, and FaceTime will not work after bypass."
             ;;
     esac
-    printf "${BOLD}Press Enter to continue or Ctrl+C to cancel.${RESET}\n"
-    read -r _
+    if [ -t 0 ]; then
+        printf "${BOLD}Press Enter to continue or Ctrl+C to cancel.${RESET}\n"
+        read -r _
+    fi
 
     echo ""
     msg_info "Starting the bypass process..."
