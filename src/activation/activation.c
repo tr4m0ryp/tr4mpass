@@ -80,7 +80,8 @@ int activation_get_state(device_info_t *dev, char *buf, size_t buf_len)
         plist_get_string_val(state, &str);
         if (str) {
             snprintf(buf, buf_len, "%s", str);
-            free(str);
+            log_debug("%s activation_get_state: state = \"%s\"", LOG_TAG, str);
+            plist_mem_free(str);
         }
     } else {
         /* Fallback: convert the whole plist to XML for inspection */
