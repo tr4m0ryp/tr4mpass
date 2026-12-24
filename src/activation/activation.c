@@ -15,6 +15,11 @@
 
 #define LOG_TAG "[activation]"
 
+/* strlen("(plist) ") + safety margin for plist-to-string fallback.
+ * The snprintf writes "(plist) " (8 chars) then the XML body, capped at
+ * buf_len minus this prefix so the XML portion is not silently truncated. */
+#define PLIST_PREFIX_LEN 10
+
 /* --- Internal helpers --- */
 
 /* Start the mobileactivation service and return a client handle. */
