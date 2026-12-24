@@ -162,13 +162,13 @@ static int step_deletescript(device_info_t *dev)
 }
 
 /*
- * step_verify -- Step 10/10: check if activation was successful.
+ * step_verify -- Post-cleanup: check if activation was successful.
  */
 static int step_verify(device_info_t *dev)
 {
     int rc;
 
-    log_info("[path_b] Step 10/10: Verifying activation state...");
+    log_info("[path_b] Verifying activation state...");
 
     rc = activation_is_activated(dev);
     if (rc == 1) {
