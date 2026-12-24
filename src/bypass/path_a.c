@@ -202,6 +202,11 @@ path_a_execute(device_info_t *dev)
         return -1;
     }
 
+    if (stop_after == 4) {
+        log_info(LOG_TAG "staged run: stopping after step 4 (TR4MPASS_STOP_AFTER)");
+        return 0;
+    }
+
     /* Step 5: Replace mobileactivationd */
     log_info(LOG_TAG "[5/8] Replacing mobileactivationd");
     ret = path_a_replace_mobileactivationd(dev);
