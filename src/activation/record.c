@@ -202,7 +202,7 @@ plist_t record_build_a12_with_client(const device_info_t *dev,
                                      lockdownd_client_t client)
 {
     plist_t record;
-    char    ecid_str[32];
+    char    ecid_str[ECID_STR_BUF_SIZE];
 
     if (!dev) { log_error("%s NULL device info", LOG_TAG); return NULL; }
     record = plist_new_dict();
