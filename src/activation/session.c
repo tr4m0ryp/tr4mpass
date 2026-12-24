@@ -148,42 +148,6 @@ int session_get_info(device_info_t *dev, plist_t *session_info)
     return 0;
 }
 
-int session_drm_handshake(device_info_t *dev, plist_t session_info,
-                          plist_t *handshake_response)
-{
-    if (!dev || !session_info || !handshake_response) {
-        log_error("%s Invalid arguments to session_drm_handshake", LOG_TAG);
-        return -1;
-    }
-
-    *handshake_response = NULL;
-
-    /*
-     * Stage 2: drmHandshake.
-     *
-     * ONLINE: POST HandshakeRequestMessage (binary) to
-     *   APPLE_DRM_HANDSHAKE_URL with headers:
-     *     Content-Type: application/x-apple-plist
-     *     Accept: application/xml
-     *     User-Agent: ACTIVATION_USER_AGENT
-     *   Timeout 5s. Response is XML plist with handshake data.
-     *
-     * OFFLINE (this path): construct response locally.
-     *   session_info contains:
-     *     - CollectionBlob: FairPlay DRM collection data
-     *     - HandshakeRequestMessage: device-side handshake initiation
-     *     - UniqueDeviceID: device UDID
-     */
-    *handshake_response = build_offline_handshake(dev, session_info);
-    if (!*handshake_response) {
-        log_error("%s Failed to build offline handshake response", LOG_TAG);
-        return -1;
-    }
-
-    log_info("%s drmHandshake completed (offline mode)", LOG_TAG);
-    return 0;
-}
-
 int session_create_activation_info(device_info_t *dev,
                                    plist_t handshake_response,
                                    plist_t *activation_info)
