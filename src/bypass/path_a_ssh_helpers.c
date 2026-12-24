@@ -211,74 +211,14 @@ ssh_exec(ssh_sess_t *sess, const char *cmd, int *exit_code_out,
     return 0;
 }
 
-static int
-ssh_scp_stream(LIBSSH2_CHANNEL *ch, int fd)
+/* ssh_scp_upload and ssh_scp_stream moved to path_a_scp.c */
+
+void *
+ssh_get_session(ssh_sess_t *sess)
 {
-    unsigned char buf[4096];
-    for (;;) {
-        ssize_t n = read(fd, buf, sizeof(buf));
-        if (n < 0) {
-            log_error(LOG_TAG " read failed: %s", strerror(errno));
-            return -1;
-        }
-        if (n == 0)
-            return 0;
-        {
-            unsigned char *p = buf;
-            ssize_t left = n;
-            while (left > 0) {
-                ssize_t w = libssh2_channel_write(ch, (char *)p, (size_t)left);
-                if (w < 0) {
-                    log_error(LOG_TAG " channel_write failed (%zd)", w);
-                    return -1;
-                }
-                p    += w;
-                left -= w;
-            }
-        }
-    }
-}
-
-int
-ssh_scp_upload(ssh_sess_t *sess, const char *local_path,
-               const char *remote_path, mode_t mode)
-{
-    LIBSSH2_CHANNEL *ch;
-    struct stat st;
-    int fd = -1;
-    int ok = -1;
-
-    if (!sess || !sess->session || !local_path || !remote_path) {
-        log_error(LOG_TAG " ssh_scp_upload: invalid arguments");
-        return -1;
-    }
-    if (stat(local_path, &st) != 0 || !S_ISREG(st.st_mode)) {
-        log_error(LOG_TAG " cannot stat regular file '%s'", local_path);
-        return -1;
-    }
-    fd = open(local_path, O_RDONLY);
-    if (fd < 0) {
-        log_error(LOG_TAG " open('%s') failed: %s",
-                  local_path, strerror(errno));
-        return -1;
-    }
-
-    ch = libssh2_scp_send64(sess->session, remote_path, (int)(mode & 0777),
-                            (libssh2_int64_t)st.st_size, 0, 0);
-    if (!ch) {
-        log_error(LOG_TAG " scp_send64('%s') failed", remote_path);
-        close(fd);
-        return -1;
-    }
-
-    ok = ssh_scp_stream(ch, fd);
-
-    libssh2_channel_send_eof(ch);
-    libssh2_channel_wait_eof(ch);
-    libssh2_channel_wait_closed(ch);
-    libssh2_channel_free(ch);
-    close(fd);
-    return ok;
+    if (!sess)
+        return NULL;
+    return (void *)sess->session;
 }
 
 void

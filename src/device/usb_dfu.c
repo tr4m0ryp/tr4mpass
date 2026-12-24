@@ -19,11 +19,10 @@
 /* Maximum chunk size for a single DFU transfer */
 #define DFU_MAX_TRANSFER 0x800
 
-/* Legacy fallback string indices tried when the device does not
- * advertise a serial descriptor via bDeviceDescriptor.iSerialNumber.
- * Pre-A9 iBoot exposes CPID/ECID at index 3; A14+ moves it to 4. */
-#define DFU_SERIAL_LEGACY_A 3
-#define DFU_SERIAL_LEGACY_B 4
+/* Retry / timing constants for pre-claim serial descriptor reads */
+#define USB_PRE_CLAIM_READ_RETRIES   5
+#define USB_PRE_CLAIM_RETRY_DELAY_US 200000  /* 200ms between retries */
+#define USBIPD_SETTLE_DELAY_US       500000  /* 500ms for vhci settle */
 
 /* Module-global libusb context */
 static libusb_context *g_ctx = NULL;
