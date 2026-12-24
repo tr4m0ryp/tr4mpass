@@ -20,6 +20,7 @@
 
 #include <plist/plist.h>
 
+#include "compat/plist_compat.h"
 #include "util/log.h"
 #include "util/plist_helpers.h"
 
