@@ -14,6 +14,8 @@
 #include "util/log.h"
 #include "util/errors.h"
 
+#define LOG_TAG "[bypass]"
+
 void register_bypass_modules(void)
 {
     if (bypass_register(&path_a_module) < 0)
