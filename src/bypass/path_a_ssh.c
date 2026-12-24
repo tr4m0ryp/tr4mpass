@@ -36,9 +36,19 @@ static int
 env_port_or(const char *key, int fallback)
 {
     const char *v = getenv(key);
+    char *end = NULL;
+    long  val;
+
     if (!v || !*v)
         return fallback;
-    return atoi(v);
+
+    val = strtol(v, &end, 10);
+    if (end == v || *end != '\0' || val < 1 || val > 65535) {
+        log_warn("[path_a_ssh] Invalid port '%s' for %s, using default %d",
+                 v, key, fallback);
+        return fallback;
+    }
+    return (int)val;
 }
 
 static int

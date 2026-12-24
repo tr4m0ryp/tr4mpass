@@ -1,10 +1,13 @@
 #ifndef TR4MPASS_H
 #define TR4MPASS_H
 
+/*
+ * Only types needed by the version/status macros below.
+ * Each .c file should include <stdlib.h>, <string.h>, etc. directly
+ * rather than relying on transitive includes from this header (S17).
+ */
 #include <stdint.h>
 #include <stddef.h>
-#include <stdlib.h>
-#include <string.h>
 
 #define TR4MPASS_VERSION "0.2.0"
 

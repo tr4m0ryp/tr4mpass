@@ -113,7 +113,7 @@ static const env_entry_t g_tr4mpass_vars[] = {
     { TR4MPASS_ENV_RAMDISK_TIMEOUT, ENV_KIND_PLAIN  },
 };
 
-static size_t g_tr4mpass_vars_count =
+static const size_t g_tr4mpass_vars_count =
     sizeof(g_tr4mpass_vars) / sizeof(g_tr4mpass_vars[0]);
 
 static void print_secret(const char *value)
