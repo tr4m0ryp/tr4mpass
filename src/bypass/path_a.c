@@ -32,21 +32,21 @@ static int
 path_a_probe(device_info_t *dev)
 {
     if (!dev) {
-        log_error("path_a: probe called with NULL device");
+        log_error(LOG_TAG "probe called with NULL device");
         return -1;
     }
 
     if (dev->checkm8_vulnerable != 1) {
-        log_info("path_a: device not checkm8-vulnerable (A12+ or unknown)");
+        log_info(LOG_TAG "device not checkm8-vulnerable (A12+ or unknown)");
         return 0;
     }
 
     if (dev->is_dfu_mode != 1) {
-        log_info("path_a: device not in DFU mode");
+        log_info(LOG_TAG "device not in DFU mode");
         return 0;
     }
 
-    log_info("path_a: device is eligible (checkm8-vulnerable, DFU mode)");
+    log_info(LOG_TAG "device is eligible (checkm8-vulnerable, DFU mode)");
     return 1;
 }
 
@@ -63,26 +63,26 @@ path_a_activate(device_info_t *dev)
     uint32_t xml_len = 0;
     int ret = -1;
 
-    log_info("path_a: building activation record");
+    log_info(LOG_TAG "building activation record");
     record = record_build(dev);
     if (!record) {
-        log_error("path_a: failed to build activation record");
+        log_error(LOG_TAG "failed to build activation record");
         return -1;
     }
 
     xml = record_to_xml(record, &xml_len);
     if (!xml || xml_len == 0) {
-        log_error("path_a: failed to serialize activation record to XML");
+        log_error(LOG_TAG "failed to serialize activation record to XML");
         record_free(record);
         return -1;
     }
 
-    log_info("path_a: submitting activation record (%u bytes)", xml_len);
+    log_info(LOG_TAG "submitting activation record (%u bytes)", xml_len);
     ret = activation_submit_record(dev, xml, xml_len);
     if (ret != 0) {
-        log_error("path_a: activation record submission failed");
+        log_error(LOG_TAG "activation record submission failed");
     } else {
-        log_info("path_a: activation record submitted successfully");
+        log_info(LOG_TAG "activation record submitted successfully");
     }
 
     plist_mem_free(xml);
@@ -109,81 +109,81 @@ path_a_execute(device_info_t *dev)
     int ret;
 
     if (!dev) {
-        log_error("path_a: execute called with NULL device");
+        log_error(LOG_TAG "execute called with NULL device");
         return -1;
     }
 
-    log_info("path_a: === Starting A5-A11 bypass for %s ===",
+    log_info(LOG_TAG "=== Starting A5-A11 bypass for %s ===",
              dev->product_type);
 
     /* Step 1: checkm8 DFU exploit */
-    log_info("path_a: [1/8] Delivering checkm8 exploit");
+    log_info(LOG_TAG "[1/8] Delivering checkm8 exploit");
     ret = checkm8_exploit(dev);
     if (ret != 0) {
-        log_error("path_a: checkm8 exploit failed");
+        log_error(LOG_TAG "checkm8 exploit failed");
         return -1;
     }
 
     /* Step 2: Verify PWND state */
-    log_info("path_a: [2/8] Verifying pwned DFU state");
+    log_info(LOG_TAG "[2/8] Verifying pwned DFU state");
     ret = checkm8_verify_pwned(dev);
     if (ret != 1) {
-        log_error("path_a: device not in pwned DFU state (ret=%d)", ret);
+        log_error(LOG_TAG "device not in pwned DFU state (ret=%d)", ret);
         return -1;
     }
-    log_info("path_a: PWND verified in serial descriptor");
+    log_info(LOG_TAG "PWND verified in serial descriptor");
 
     /* Step 3: Load ramdisk */
-    log_info("path_a: [3/8] Loading ramdisk");
+    log_info(LOG_TAG "[3/8] Loading ramdisk");
     ret = path_a_load_ramdisk(dev);
     if (ret != 0) {
-        log_error("path_a: ramdisk loading failed");
+        log_error(LOG_TAG "ramdisk loading failed");
         return -1;
     }
 
     /* Step 4: Apply jailbreak patches */
-    log_info("path_a: [4/8] Applying jailbreak kernel patches");
+    log_info(LOG_TAG "[4/8] Applying jailbreak kernel patches");
     ret = path_a_jailbreak(dev);
     if (ret != 0) {
-        log_error("path_a: jailbreak failed");
+        log_error(LOG_TAG "jailbreak failed");
         return -1;
     }
 
     /* Step 5: Replace mobileactivationd */
-    log_info("path_a: [5/8] Replacing mobileactivationd");
+    log_info(LOG_TAG "[5/8] Replacing mobileactivationd");
     ret = path_a_replace_mobileactivationd(dev);
     if (ret != 0) {
-        log_error("path_a: mobileactivationd replacement failed");
+        log_error(LOG_TAG "mobileactivationd replacement failed");
         return -1;
     }
 
     /* Step 6: Build and submit activation record */
-    log_info("path_a: [6/8] Submitting activation record");
+    log_info(LOG_TAG "[6/8] Submitting activation record");
     ret = path_a_activate(dev);
     if (ret != 0) {
-        log_error("path_a: activation failed");
+        log_error(LOG_TAG "activation failed");
         return -1;
     }
 
     /* Step 7: Run deletescript cleanup */
-    log_info("path_a: [7/8] Running deletescript cleanup");
+    log_info(LOG_TAG "[7/8] Running deletescript cleanup");
     ret = deletescript_run(dev);
     if (ret != 0) {
-        log_error("path_a: deletescript cleanup failed");
+        log_error(LOG_TAG "deletescript cleanup failed");
         return -1;
     }
 
     /* Step 8: Verify activation state */
-    log_info("path_a: [8/8] Verifying activation state");
+    log_info(LOG_TAG "[8/8] Verifying activation state");
     ret = activation_is_activated(dev);
     if (ret == 1) {
-        log_info("path_a: === Bypass successful -- device is activated ===");
+        log_info(LOG_TAG "=== Bypass successful -- device is activated ===");
         return 0;
     } else if (ret == 0) {
-        log_error("path_a: bypass completed but device is NOT activated");
+        log_error(LOG_TAG "bypass completed but device is NOT activated");
         return -1;
     } else {
-        log_error("path_a: failed to query activation state (ret=%d)", ret);
+        log_error(LOG_TAG "failed to query activation state (ret=%d)", ret);
         return -1;
     }
 }
