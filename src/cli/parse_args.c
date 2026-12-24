@@ -115,8 +115,8 @@ int parse_args(int argc, char *argv[], cli_opts_t *opts)
         }
     }
 
-    if (opts->force_path_a && opts->force_path_b) {
-        log_error("Cannot force both Path A and Path B simultaneously");
+    if ((opts->force_path_a + opts->force_path_b + opts->force_path_c) > 1) {
+        log_error("Cannot force multiple bypass paths simultaneously");
         return -1;
     }
 
