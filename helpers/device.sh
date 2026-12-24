@@ -214,6 +214,11 @@ parse_device_info() {
                 DEV_BYPASS="Path A (checkm8, A5-A11)"
                 DEV_STATUS="SUPPORTED"
                 ;;
+            8020|8030|8006)
+                DEV_CHECKM8="NO"
+                DEV_BYPASS="Path C (usbliter8, A12/A13/S4/S5, RP2350 required)"
+                DEV_STATUS="SUPPORTED"
+                ;;
             *)
                 DEV_CHECKM8="NO"
                 DEV_BYPASS="Path B (A12+ session activation, iOS 12-26.1)"
@@ -256,7 +261,14 @@ parse_device_info() {
         DEV_BYPASS="Path A (checkm8, A5-A11)"
         DEV_STATUS="SUPPORTED"
     elif [ -n "$DEV_CPID" ] && [ "$DEV_CPID" != "0x0000" ]; then
-        DEV_BYPASS="Path B (A12+ session activation, iOS 12-26.1)"
+        case "${DEV_CPID#0x}" in
+            8020|8030|8006)
+                DEV_BYPASS="Path C (usbliter8, A12/A13/S4/S5, RP2350 required)"
+                ;;
+            *)
+                DEV_BYPASS="Path B (A12+ session activation, iOS 12-26.1)"
+                ;;
+        esac
         DEV_STATUS="SUPPORTED"
     else
         DEV_BYPASS="(none)"
