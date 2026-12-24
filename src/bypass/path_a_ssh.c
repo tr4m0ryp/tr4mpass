@@ -46,7 +46,7 @@ env_port_or(const char *key, int fallback)
 
     val = strtol(v, &end, 10);
     if (end == v || *end != '\0' || val < 1 || val > 65535) {
-        log_warn("[path_a_ssh] Invalid port '%s' for %s, using default %d",
+        log_warn(LOG_TAG " Invalid port '%s' for %s, using default %d",
                  v, key, fallback);
         return fallback;
     }
