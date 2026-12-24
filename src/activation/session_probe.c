@@ -177,7 +177,7 @@ skip_ingest:
             plist_get_data_val(hrm, &hbuf, &hlen);
             printf(LOG_TAG " HandshakeRequestMessage: %llu bytes\n",
                    (unsigned long long)hlen);
-            free(hbuf);
+            plist_mem_free(hbuf);
         }
     }
 
