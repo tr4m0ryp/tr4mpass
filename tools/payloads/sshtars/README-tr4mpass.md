@@ -12,6 +12,6 @@ execl's `/usr/local/bin/dropbear` over the USB mux and runs
 `/bin/bash /usr/bin/mount_filesystems`.
 
 Role in tr4mpass: unpacked into the (already decrypted, E31) stock
-Erase ramdisk by scripts/build_ssh_rd.sh; boots via the pongo shell
+Erase ramdisk by tools/pipeline/build_ssh_rd.sh; boots via the pongo shell
 (pongo_load_ramdisk.sh), SSH reaches the device over usbmuxd
 (iproxy 2222) as root/alpine.
