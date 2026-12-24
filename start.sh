@@ -120,7 +120,7 @@ main() {
         echo ""
 
         if [ "$DEV_STATUS" = "UNSUPPORTED" ]; then
-            msg_err "This phone cannot be bypassed with this tool.\n  Only iPhones with A5-A11 chips are supported (iPhone 5s through iPhone X).\n  Your device was detected as: ${DEV_CHIP_NAME:-(unknown)} (chip ID: ${DEV_CPID:-(unknown)})"
+            msg_err "Could not identify this device.\n  Supported: A5-A11 (iPhone 5s through iPhone X) and A12+ (iOS 12-26.1).\n  Your device was detected as: ${DEV_CHIP_NAME:-(unknown)} (chip ID: ${DEV_CPID:-(unknown)})"
             msg_info "If this seems wrong, try:\n  Step 1: Re-enter DFU mode (screen must be completely black).\n  Step 2: Use a data-capable USB cable (not charge-only)."
             exit 1
         fi
