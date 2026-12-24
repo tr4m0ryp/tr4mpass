@@ -10,7 +10,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <plist/plist.h>
-#include <libusb.h>
+#include "compat/libusb_compat.h"
 #include <libimobiledevice/libimobiledevice.h>
 #include <libirecovery.h>
 

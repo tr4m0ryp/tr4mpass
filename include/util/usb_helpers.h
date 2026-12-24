@@ -2,7 +2,7 @@
 #define TR4MPASS_USB_HELPERS_H
 
 #include <stdint.h>
-#include <libusb.h>
+#include "compat/libusb_compat.h"
 
 /*
  * Perform a USB control transfer with a data stage.

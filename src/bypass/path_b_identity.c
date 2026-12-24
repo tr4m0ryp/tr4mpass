@@ -8,7 +8,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <libusb.h>
+#include "compat/libusb_compat.h"
 #include "compat/libirecovery_compat.h"
 
 #include "bypass/path_b.h"

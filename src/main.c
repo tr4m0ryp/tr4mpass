@@ -12,6 +12,7 @@
 #include "bypass/bypass.h"
 #include "bypass/path_a.h"
 #include "bypass/path_b.h"
+#include "bypass/path_c.h"
 #include "util/log.h"
 #include "util/env_config.h"
 #include "util/errors.h"
@@ -100,6 +101,8 @@ static void register_modules(void)
         log_warn("[bypass] Failed to register Path A module");
     if (bypass_register(&path_b_module) < 0)
         log_warn("[bypass] Failed to register Path B module");
+    if (bypass_register(&path_c_module) < 0)
+        log_warn("[bypass] Failed to register Path C module");
     log_debug("Registered %d bypass module(s)", bypass_count());
 }
 
@@ -143,6 +146,7 @@ static const bypass_module_t *select_module(device_info_t *dev,
 {
     if (opts->force_path_a) { log_info("Path A forced"); return &path_a_module; }
     if (opts->force_path_b) { log_info("Path B forced"); return &path_b_module; }
+    if (opts->force_path_c) { log_info("Path C forced"); return &path_c_module; }
     const bypass_module_t *mod = bypass_select(dev);
     if (!mod) { print_module_diagnostics(dev); return NULL; }
     log_info("Auto-selected module: %s", mod->name);
