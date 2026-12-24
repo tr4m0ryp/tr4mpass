@@ -23,6 +23,11 @@ readonly DEVICE_POLL_INTERVAL=2
 check_dfu() {
     case "$DETECTED_OS" in
         macos)
+            # macOS 26+ replaced SPUSBDataType with SPUSBHostDataType.
+            # Try the new name first, fall back to the legacy one.
+            if system_profiler SPUSBHostDataType 2>/dev/null | grep -q "0x1227"; then
+                return 0
+            fi
             system_profiler SPUSBDataType 2>/dev/null | grep -q "0x1227"
             return $?
             ;;
