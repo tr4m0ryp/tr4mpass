@@ -65,6 +65,7 @@ unset _h
 main() {
     print_banner
     detect_os
+    preflight_wsl_path
     install_deps
     build_project
 
