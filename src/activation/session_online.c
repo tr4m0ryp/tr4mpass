@@ -125,18 +125,18 @@ int session_drm_handshake_online(device_info_t *dev, plist_t session_info,
     }
     free(xml);
 
-    log_info("[session_online] Got %zu bytes from drmHandshake", resp.len);
+    log_info(LOG_TAG " Got %zu bytes from drmHandshake", resp.len);
 
     tp_plist_from_memory((const char *)resp.data, (uint32_t)resp.len,
                       handshake_response, NULL);
     free(resp.data);
 
     if (!*handshake_response) {
-        log_error("[session_online] Failed to parse drmHandshake response");
+        log_error(LOG_TAG " Failed to parse drmHandshake response");
         return -1;
     }
 
-    log_info("[session_online] drmHandshake OK (online)");
+    log_info(LOG_TAG " drmHandshake OK (online)");
     return 0;
 }
 
