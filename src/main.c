@@ -105,14 +105,30 @@ static int parse_args(int argc, char *argv[], cli_opts_t *opts)
                   opts->probe_albert   = 1; break;
         case 'a': opts->force_path_a   = 1; break;
         case 'b': opts->force_path_b   = 1; break;
-        case OPT_CPID:
-            opts->cpid_override     = (uint32_t)strtoul(optarg, NULL, 16);
+        case OPT_CPID: {
+            char *end = NULL;
+            unsigned long val = strtoul(optarg, &end, 16);
+            if (end == optarg || (end && *end != '\0')) {
+                log_error("[cli] --cpid: invalid hex value '%s'. "
+                          "Expected format: 0x8960", optarg);
+                return -1;
+            }
+            opts->cpid_override     = (uint32_t)val;
             opts->has_cpid_override = 1;
             break;
-        case OPT_ECID:
-            opts->ecid_override     = (uint64_t)strtoull(optarg, NULL, 16);
+        }
+        case OPT_ECID: {
+            char *end = NULL;
+            unsigned long long val = strtoull(optarg, &end, 16);
+            if (end == optarg || (end && *end != '\0')) {
+                log_error("[cli] --ecid: invalid hex value '%s'. "
+                          "Expected format: 0x1F70CB1331C", optarg);
+                return -1;
+            }
+            opts->ecid_override     = (uint64_t)val;
             opts->has_ecid_override = 1;
             break;
+        }
         case 'h': print_usage(argv[0]); return 1;
         case '?': /* unknown flag -- defer to cli_parse_bypass_flags */
             break;
