@@ -198,6 +198,7 @@ flowchart TD
     classDef core fill:#1d3557,stroke:#0d1b2a,color:#fff
     classDef pathA fill:#e76f51,stroke:#c1440e,color:#fff
     classDef pathB fill:#6a1b9a,stroke:#4a148c,color:#fff
+    classDef pathC fill:#b45309,stroke:#78350f,color:#fff
     classDef lib fill:#495057,stroke:#212529,color:#fff
 
     subgraph ENTRY["Entry Point"]
@@ -205,7 +206,7 @@ flowchart TD
     end
 
     subgraph CORE["Core"]
-        M["main.c<br/>CLI parsing, orchestration,<br/>path selection (A5-A11 → A, A12+ → B)"]:::core
+        M["main.c<br/>CLI parsing, orchestration,<br/>path selection (A5-A11 → A, A12+ → B, A12/A13+RP2350 → C)"]:::core
     end
 
     subgraph PATHA["Path A — checkm8 (A5-A11)"]
@@ -220,6 +221,12 @@ flowchart TD
         PB3[Record builder<br/>certs, tokens, session mode]:::pathB
     end
 
+    subgraph PATHC["Path C — usbliter8 (A12/A13)"]
+        PC1[RP2350 handoff<br/>detect exploited device]:::pathC
+        PC2[Payload delivery<br/>via USB from host]:::pathC
+        PC3[Activation + cleanup<br/>reuse Path B finalize]:::pathC
+    end
+
     subgraph LIBS["Shared Libraries"]
         L1[libusb]:::lib
         L2[libimobiledevice]:::lib
@@ -229,11 +236,13 @@ flowchart TD
     end
 
     S --> M
-    M --> PA1 & PB1
+    M --> PA1 & PB1 & PC1
     PA1 --> PA2 --> PA3
     PB1 --> PB2 --> PB3
+    PC1 --> PC2 --> PC3
     PA3 --> L1 & L4
     PB3 --> L1 & L2 & L3 & L4 & L5
+    PC3 --> L1 & L2 & L3 & L4
 ```
 
 ```
