@@ -238,9 +238,8 @@ int device_query_info(device_info_t *dev)
     dev->usb = NULL;
 
     if (failures > MAX_TOLERATED_QUERY_FAILURES) {
-        log_error("Device query failed: %d properties could not be read. "
-                  "Device may have disconnected or exited DFU. "
-                  "Re-enter DFU and retry.", failures);
+        log_error("Device query failed: %d properties unreadable. "
+                  "Device may have disconnected. Re-enter DFU and retry.", failures);
         return -1;
     }
     return 0;
