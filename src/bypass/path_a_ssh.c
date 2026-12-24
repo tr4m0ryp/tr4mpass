@@ -19,7 +19,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
-#define LOG_TAG "[path_a_ssh]"
+#define LOG_TAG " [path_a_ssh]"
 
 #define MAD_REMOTE_PATH   "/mnt1/usr/libexec/mobileactivationd"
 #define MAD_BACKUP_CMD    "cp " MAD_REMOTE_PATH " " MAD_REMOTE_PATH ".bak"
@@ -72,13 +72,13 @@ run_required(ssh_sess_t *sess, const char *label, const char *cmd)
 {
     int exit_code = -1;
 
-    log_info(LOG_TAG "exec [%s] %s", label, cmd);
+    log_info(LOG_TAG " exec [%s] %s", label, cmd);
     if (ssh_exec(sess, cmd, &exit_code, NULL, 0) != 0) {
-        log_error(LOG_TAG "[%s] transport failure", label);
+        log_error(LOG_TAG " [%s] transport failure", label);
         return -1;
     }
     if (exit_code != 0) {
-        log_error(LOG_TAG "[%s] returned exit=%d", label, exit_code);
+        log_error(LOG_TAG " [%s] returned exit=%d", label, exit_code);
         return -1;
     }
     return 0;
@@ -89,11 +89,11 @@ run_optional(ssh_sess_t *sess, const char *label, const char *cmd)
 {
     int exit_code = -1;
     if (ssh_exec(sess, cmd, &exit_code, NULL, 0) != 0) {
-        log_warn(LOG_TAG "[%s] transport error (continuing)", label);
+        log_warn(LOG_TAG " [%s] transport error (continuing)", label);
         return 0;
     }
     if (exit_code != 0)
-        log_warn(LOG_TAG "[%s] exit=%d (continuing)", label, exit_code);
+        log_warn(LOG_TAG " [%s] exit=%d (continuing)", label, exit_code);
     return 0;
 }
 
@@ -106,7 +106,7 @@ path_a_jailbreak(device_info_t *dev)
     (void)dev;
 
     if (ssh_connect_from_env(&sess) != 0) {
-        log_error(LOG_TAG "jailbreak: SSH connect/auth failed");
+        log_error(LOG_TAG " jailbreak: SSH connect/auth failed");
         return -1;
     }
 
@@ -127,7 +127,7 @@ path_a_jailbreak(device_info_t *dev)
                      &hfs_rc, NULL, 0);
         }
         if (apfs_rc != 0 && hfs_rc != 0) {
-            log_error(LOG_TAG "mount: apfs=%d hfs=%d (both failed)",
+            log_error(LOG_TAG " mount: apfs=%d hfs=%d (both failed)",
                       apfs_rc, hfs_rc);
             goto done;
         }
@@ -184,26 +184,26 @@ path_a_replace_mobileactivationd(device_info_t *dev)
 
     patched = getenv("TR4MPASS_PATCHED_MAD");
     if (!patched || !*patched) {
-        log_error(LOG_TAG "TR4MPASS_PATCHED_MAD is not set");
+        log_error(LOG_TAG " TR4MPASS_PATCHED_MAD is not set");
         return -1;
     }
     if (file_size_of(patched) < 0) {
-        log_error(LOG_TAG "patched mad '%s' is missing or not a file",
+        log_error(LOG_TAG " patched mad '%s' is missing or not a file",
                   patched);
         return -1;
     }
 
     if (ssh_connect_from_env(&sess) != 0) {
-        log_error(LOG_TAG "replace_mad: SSH connect/auth failed");
+        log_error(LOG_TAG " replace_mad: SSH connect/auth failed");
         return -1;
     }
 
     if (run_required(sess, "backup-mad", MAD_BACKUP_CMD) != 0)
         goto done;
 
-    log_info(LOG_TAG "SCP upload '%s' -> '%s'", patched, MAD_REMOTE_PATH);
+    log_info(LOG_TAG " SCP upload '%s' -> '%s'", patched, MAD_REMOTE_PATH);
     if (ssh_scp_upload(sess, patched, MAD_REMOTE_PATH, 0755) != 0) {
-        log_error(LOG_TAG "SCP upload of patched mad failed");
+        log_error(LOG_TAG " SCP upload of patched mad failed");
         goto done;
     }
 
@@ -216,15 +216,15 @@ path_a_replace_mobileactivationd(device_info_t *dev)
         int exit_code = -1;
         if (ssh_exec(sess, MAD_VERIFY_CMD, &exit_code,
                      verify_buf, sizeof(verify_buf)) != 0) {
-            log_error(LOG_TAG "verify stat failed (transport)");
+            log_error(LOG_TAG " verify stat failed (transport)");
             goto done;
         }
         if (exit_code != 0 || strstr(verify_buf, "755") == NULL) {
-            log_error(LOG_TAG "mode verification failed: '%s'",
+            log_error(LOG_TAG " mode verification failed: '%s'",
                       verify_buf);
             goto done;
         }
-        log_info(LOG_TAG "verified mad stat: %s", verify_buf);
+        log_info(LOG_TAG " verified mad stat: %s", verify_buf);
     }
 
     rc = 0;

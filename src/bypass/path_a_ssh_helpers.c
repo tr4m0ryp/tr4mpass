@@ -37,7 +37,7 @@ ssh_global_init(void)
     if (g_ssh_init_refcount == 0) {
         int rc = libssh2_init(0);
         if (rc != 0) {
-            log_error(LOG_TAG "libssh2_init failed (rc=%d)", rc);
+            log_error(LOG_TAG " libssh2_init failed (rc=%d)", rc);
             return -1;
         }
     }
@@ -69,19 +69,19 @@ ssh_tcp_connect(const char *host, int port)
     struct sockaddr_in sa;
     int sock = socket(AF_INET, SOCK_STREAM, 0);
     if (sock < 0) {
-        log_error(LOG_TAG "socket() failed: %s", strerror(errno));
+        log_error(LOG_TAG " socket() failed: %s", strerror(errno));
         return -1;
     }
     memset(&sa, 0, sizeof(sa));
     sa.sin_family = AF_INET;
     sa.sin_port   = htons((uint16_t)port);
     if (inet_pton(AF_INET, host, &sa.sin_addr) != 1) {
-        log_error(LOG_TAG "invalid host '%s'", host);
+        log_error(LOG_TAG " invalid host '%s'", host);
         close(sock);
         return -1;
     }
     if (connect(sock, (struct sockaddr *)&sa, sizeof(sa)) != 0) {
-        log_error(LOG_TAG "connect(%s:%d) failed: %s",
+        log_error(LOG_TAG " connect(%s:%d) failed: %s",
                   host, port, strerror(errno));
         close(sock);
         return -1;
@@ -97,7 +97,7 @@ ssh_open(ssh_sess_t **sess_out, const char *host, int port,
     ssh_sess_t *s;
 
     if (!sess_out || !host || !user || !password) {
-        log_error(LOG_TAG "ssh_open: NULL argument");
+        log_error(LOG_TAG " ssh_open: NULL argument");
         return -1;
     }
     *sess_out = NULL;
@@ -118,19 +118,19 @@ ssh_open(ssh_sess_t **sess_out, const char *host, int port,
 
     s->session = libssh2_session_init();
     if (!s->session) {
-        log_error(LOG_TAG "libssh2_session_init failed");
+        log_error(LOG_TAG " libssh2_session_init failed");
         goto fail;
     }
 
     libssh2_session_set_blocking(s->session, 1);
 
     if (libssh2_session_handshake(s->session, s->sock) != 0) {
-        log_error(LOG_TAG "handshake failed on %s:%d", host, port);
+        log_error(LOG_TAG " handshake failed on %s:%d", host, port);
         goto fail;
     }
 
     if (libssh2_userauth_password(s->session, user, password) != 0) {
-        log_error(LOG_TAG "password auth failed for user '%s'", user);
+        log_error(LOG_TAG " password auth failed for user '%s'", user);
         goto fail;
     }
 
@@ -182,23 +182,23 @@ ssh_exec(ssh_sess_t *sess, const char *cmd, int *exit_code_out,
     LIBSSH2_CHANNEL *ch;
 
     if (!sess || !sess->session || !cmd) {
-        log_error(LOG_TAG "ssh_exec: invalid arguments");
+        log_error(LOG_TAG " ssh_exec: invalid arguments");
         return -1;
     }
 
     ch = libssh2_channel_open_session(sess->session);
     if (!ch) {
-        log_error(LOG_TAG "channel_open_session failed");
+        log_error(LOG_TAG " channel_open_session failed");
         return -1;
     }
     if (libssh2_channel_exec(ch, cmd) != 0) {
-        log_error(LOG_TAG "channel_exec failed for '%s'", cmd);
+        log_error(LOG_TAG " channel_exec failed for '%s'", cmd);
         libssh2_channel_free(ch);
         return -1;
     }
 
     if (ssh_drain(ch, stdout_buf, stdout_cap) != 0) {
-        log_error(LOG_TAG "channel_read failed");
+        log_error(LOG_TAG " channel_read failed");
         libssh2_channel_close(ch);
         libssh2_channel_free(ch);
         return -1;
@@ -218,7 +218,7 @@ ssh_scp_stream(LIBSSH2_CHANNEL *ch, int fd)
     for (;;) {
         ssize_t n = read(fd, buf, sizeof(buf));
         if (n < 0) {
-            log_error(LOG_TAG "read failed: %s", strerror(errno));
+            log_error(LOG_TAG " read failed: %s", strerror(errno));
             return -1;
         }
         if (n == 0)
@@ -229,7 +229,7 @@ ssh_scp_stream(LIBSSH2_CHANNEL *ch, int fd)
             while (left > 0) {
                 ssize_t w = libssh2_channel_write(ch, (char *)p, (size_t)left);
                 if (w < 0) {
-                    log_error(LOG_TAG "channel_write failed (%zd)", w);
+                    log_error(LOG_TAG " channel_write failed (%zd)", w);
                     return -1;
                 }
                 p    += w;
@@ -249,16 +249,16 @@ ssh_scp_upload(ssh_sess_t *sess, const char *local_path,
     int ok = -1;
 
     if (!sess || !sess->session || !local_path || !remote_path) {
-        log_error(LOG_TAG "ssh_scp_upload: invalid arguments");
+        log_error(LOG_TAG " ssh_scp_upload: invalid arguments");
         return -1;
     }
     if (stat(local_path, &st) != 0 || !S_ISREG(st.st_mode)) {
-        log_error(LOG_TAG "cannot stat regular file '%s'", local_path);
+        log_error(LOG_TAG " cannot stat regular file '%s'", local_path);
         return -1;
     }
     fd = open(local_path, O_RDONLY);
     if (fd < 0) {
-        log_error(LOG_TAG "open('%s') failed: %s",
+        log_error(LOG_TAG " open('%s') failed: %s",
                   local_path, strerror(errno));
         return -1;
     }
@@ -266,7 +266,7 @@ ssh_scp_upload(ssh_sess_t *sess, const char *local_path,
     ch = libssh2_scp_send64(sess->session, remote_path, (int)(mode & 0777),
                             (libssh2_int64_t)st.st_size, 0, 0);
     if (!ch) {
-        log_error(LOG_TAG "scp_send64('%s') failed", remote_path);
+        log_error(LOG_TAG " scp_send64('%s') failed", remote_path);
         close(fd);
         return -1;
     }
