@@ -37,4 +37,4 @@ char *plist_to_xml_string(plist_t plist, uint32_t *len);
  */
 plist_t plist_from_xml_string(const char *xml, uint32_t len);
 
-#endif /* PLIST_HELPERS_H */
+#endif /* TR4MPASS_PLIST_HELPERS_H */
