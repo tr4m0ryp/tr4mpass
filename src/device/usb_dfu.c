@@ -141,8 +141,8 @@ int usb_dfu_find(libusb_device_handle **handle, uint8_t *iserial_out)
                             (int)sizeof(g_pre_claim_serial) - 1);
                     if (n > 0)
                         break;
-                    if (attempt < 4)
-                        usleep(200000);  /* usbipd control pipe may still be initializing */
+                    if (attempt < USB_PRE_CLAIM_READ_RETRIES - 1)
+                        usleep(USB_PRE_CLAIM_RETRY_DELAY_US);
                 }
                 if (n > 0) {
                     g_pre_claim_serial[n] = '\0';

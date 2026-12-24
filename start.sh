@@ -93,13 +93,12 @@ main() {
 
         # Derive real support status from parsed CPID
         if [ -z "$DEV_CPID" ] || [ "$DEV_CPID" = "0x0000" ]; then
-            msg_warn "Chip ID could not be read from DFU serial descriptor."
-            msg_info "This usually means the device is not in true SecureROM DFU mode."
-            msg_info "Re-enter DFU mode using the precise button sequence and try again."
+            msg_err "CPID not read from DFU serial. Device may not be in true SecureROM DFU mode."
+            msg_info "Re-enter DFU with the precise button sequence:"
             msg_info "  Home button:  Power+Home 10s, release Power, hold Home 5s"
-            msg_info "  Face ID:      Vol-Up, Vol-Down, hold Side to black screen,"
-            msg_info "                Side+Vol-Down 5s, release Side, hold Vol-Down 10s"
+            msg_info "  Face ID:      Vol-Up, Vol-Down, hold Side to black, Side+Vol-Down 5s, release Side, hold Vol-Down 10s"
             msg_info "Screen must stay completely BLACK (no Apple logo)."
+            msg_info "USB permission denied? Run with sudo, or: sudo cp 99-apple-dfu.rules /etc/udev/rules.d/ && sudo udevadm control --reload"
             exit 1
         fi
 
