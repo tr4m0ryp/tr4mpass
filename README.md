@@ -1,4 +1,6 @@
-# tr4mpass
+<p align="center">
+  <img src="docs/banner.svg" alt="tr4mpass" width="100%">
+</p>
 
 <p align="center">
   <a href="https://x.com/tr4m0ryp"><img alt="Follow on X" src="https://img.shields.io/badge/X-@tr4m0ryp-000000?logo=x&logoColor=white"></a>
