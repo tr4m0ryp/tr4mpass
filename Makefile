@@ -87,8 +87,9 @@ clean:
 STRICT_CHIP_DB    ?= 1
 CHIP_DB_CANARY_BIN = tests/chip_db_canary.bin
 
-.chip-db-canary: tests/chip_db_canary.c include/device/chip_db_table.h \
-                 include/device/chip_db_table_rop.h include/device/chip_db.h
+# Phony by design: the canary never produces a file named .chip-db-canary,
+# so header prerequisites here would be dead. It re-runs on every build.
+.chip-db-canary:
 	@$(CC) $(CFLAGS) -Iinclude \
 	    -DSTRICT_CHIP_DB=$(STRICT_CHIP_DB) \
 	    tests/chip_db_canary.c -o $(CHIP_DB_CANARY_BIN)
