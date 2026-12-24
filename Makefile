@@ -141,7 +141,8 @@ INT_SRCS      = $(shell find tests/integration -name '*.c' 2>/dev/null)
 MOCK_SUT_SRCS = $(shell find src -name '*.c' \
                   -not -path 'src/main.c' \
                   -not -path 'src/exploit/*' \
-                  -not -path 'src/device/usb_dfu.c')
+                  -not -path 'src/device/usb_dfu.c' \
+                  -not -path 'src/device/usb_dfu_serial.c')
 MOCK_ALL_SRCS = $(TEST_SECT) $(MOCK_SRCS) $(INT_SRCS) $(MOCK_SUT_SRCS)
 MOCK_TARGET   = tests/run_mock_tests
 
