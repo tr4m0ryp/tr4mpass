@@ -114,8 +114,9 @@ main() {
         echo ""
 
         if [ "$DEV_STATUS" = "UNSUPPORTED" ]; then
-            msg_err "UNSUPPORTED: Device chip could not be identified or is not in the chip database."
-            msg_info "This tool supports A5 through A17 chips."
+            msg_err "Device ${DEV_MODEL:-(unknown)} uses chip CPID ${DEV_CPID:-(unknown)} which is not supported."
+            msg_info "This tool supports A5-A11 chips (iPhone 5s through iPhone X). A12+ Path B is experimental."
+            msg_info "If you believe this is wrong, re-enter DFU and check the USB cable is data-capable."
             exit 1
         fi
 

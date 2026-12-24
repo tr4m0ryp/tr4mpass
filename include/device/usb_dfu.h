@@ -91,4 +91,11 @@ int usb_dfu_recv(libusb_device_handle *handle, void *buf, size_t len,
  */
 void usb_dfu_close(libusb_device_handle *handle);
 
+/*
+ * Pre-claim serial cache accessors. Used by usb_dfu_serial.c to read
+ * the serial string cached by usb_dfu_find before interface claim.
+ */
+const char *usb_dfu_pre_claim_serial(void);
+uint8_t usb_dfu_pre_claim_iserial_idx(void);
+
 #endif /* USB_DFU_H */

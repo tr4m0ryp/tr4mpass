@@ -69,7 +69,6 @@ void ssh_global_exit(void);
  * but cannot access the opaque ssh_sess_t internals.
  * Returns NULL if sess is NULL or has no active session.
  */
-struct _LIBSSH2_SESSION;
 void *ssh_get_session(ssh_sess_t *sess);
 
 #endif /* BYPASS_PATH_A_SSH_INTERNAL_H */
