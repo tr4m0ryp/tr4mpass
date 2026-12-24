@@ -106,7 +106,9 @@ path_a_jailbreak(device_info_t *dev)
     (void)dev;
 
     if (ssh_connect_from_env(&sess) != 0) {
-        log_error(LOG_TAG " jailbreak: SSH connect/auth failed");
+        log_error(LOG_TAG " SSH connect failed. Check: (1) ramdisk booted "
+                  "with SSH enabled, (2) port 2222 not blocked by firewall, "
+                  "(3) correct host/port via TR4MPASS_SSH_HOST/PORT env vars.");
         return -1;
     }
 
@@ -194,7 +196,9 @@ path_a_replace_mobileactivationd(device_info_t *dev)
     }
 
     if (ssh_connect_from_env(&sess) != 0) {
-        log_error(LOG_TAG " replace_mad: SSH connect/auth failed");
+        log_error(LOG_TAG " SSH connect failed for mad replacement. Check: "
+                  "(1) SSH enabled on device, (2) port not blocked by "
+                  "firewall, (3) correct host/port env vars.");
         return -1;
     }
 
