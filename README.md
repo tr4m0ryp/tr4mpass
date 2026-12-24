@@ -391,7 +391,7 @@ Current bypass methods work up to iOS 26.1. iOS 26.2 removed the offline activat
 
 A potential bypass vector has been identified through **VU#346053**, an unpatched vulnerability in Apple's activation server that accepts unsigned XML payloads. This could enable bypass via a captive portal during device setup, without needing any exploit or jailbreak.
 
-**Not implemented yet.** See [`26.3-vulnerability.md`](26.3-vulnerability.md) for the full technical analysis, proposed attack chain, and implementation roadmap.
+**Not implemented yet.** See the external research links below for technical analysis of iOS 26.3 activation internals and proposed forward paths.
 
 **External research:**
 - [murphieslaw23's 26.3 analysis](https://github.com/murphieslaw23/26.3-vulnerability.md) -- the most complete public research on iOS 26.3 activation internals. Confirms only 6 mobileactivationd commands remain. Documents the nonce barrier (FairPlay DRM checks lock status before generating nonce) and 4 forward paths: WebKit RCE via captive portal, HTTP activation endpoint discovery, TLS downgrade during captive portal transition, and firmware diffing of mobileactivationd between 26.1 and 26.3.
