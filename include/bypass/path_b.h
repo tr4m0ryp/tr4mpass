@@ -16,11 +16,29 @@
 extern const bypass_module_t path_b_module;
 
 /*
- * path_b_manipulate_identity -- Modify device serial descriptors in DFU.
- * Appends PWND:[checkm8] marker to the device serial string via USB
- * control transfers to the DFU interface. Required before session
- * activation on A12+ devices.
- * Returns 0 on success, -1 on error.
+ * Identity verification status codes returned by path_b_manipulate_identity().
+ *
+ * PATH_B_ID_DESCRIPTOR_CONFIRMED: env-var written AND USB descriptor reflects
+ *   the new serial.  Strongest confirmation.
+ * PATH_B_ID_ENVVAR_ONLY: env-var write succeeded but the USB string descriptor
+ *   still shows the original serial.  Expected on A12+ where iBoot does not
+ *   regenerate the descriptor from the env-var.  Session activation works
+ *   regardless -- the patched mobileactivationd reads the env-var, not the
+ *   descriptor.
+ * PATH_B_ID_ERROR: write failed outright.
+ */
+#define PATH_B_ID_DESCRIPTOR_CONFIRMED  0
+#define PATH_B_ID_ENVVAR_ONLY           1
+#define PATH_B_ID_ERROR                -1
+
+/*
+ * path_b_manipulate_identity -- Modify device serial in recovery mode.
+ * Appends PWND:[checkm8] marker to the serial string via iRecovery setenv,
+ * then reads the USB string descriptor back to verify whether the
+ * descriptor was actually updated (it usually is NOT on A12+).
+ *
+ * Returns PATH_B_ID_DESCRIPTOR_CONFIRMED (0), PATH_B_ID_ENVVAR_ONLY (1),
+ * or PATH_B_ID_ERROR (-1).  The bypass flow continues on both 0 and 1.
  */
 int path_b_manipulate_identity(device_info_t *dev);
 
