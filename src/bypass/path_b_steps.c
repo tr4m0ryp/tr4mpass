@@ -205,7 +205,59 @@ int step_reboot_to_normal(device_info_t *dev)
 }
 
 /*
- * step_session_handshake -- Steps 5-7/10: session info + drmHandshake +
+ * step_check_jailbreak -- Step 4/10: check if device has patched
+ * mobileactivationd.  Path B REQUIRES a jailbroken device with a patched
+ * daemon; without it, session activation always fails with error -5.
+ *
+ * Must be called AFTER step_reboot_to_normal() because session_get_info()
+ * needs dev->handle (idevice connection) which exists only in normal mode.
+ */
+int step_check_jailbreak(device_info_t *dev)
+{
+    plist_t state = NULL;
+    plist_t jb_marker = NULL;
+    int is_jailbroken = 0;
+
+    log_info("[path_b] Step 4/10: Checking jailbreak status...");
+
+    if (!dev || !dev->handle) {
+        log_error("[path_b] No device handle -- not connected in normal mode");
+        return -1;
+    }
+
+    if (session_get_info(dev, &state) != 0 || !state) {
+        log_error("[path_b] Cannot retrieve session info -- device not ready");
+        return -1;
+    }
+
+    /* On a patched mobileactivationd, session_info often contains extra
+     * fields.  serverKP in the initial session info hints at a patched
+     * daemon, though its absence is not conclusive. */
+    jb_marker = plist_dict_get_item(state, "serverKP");
+    if (jb_marker) {
+        log_info("[path_b] serverKP present -- daemon may be patched");
+        is_jailbroken = 1;
+    } else {
+        log_warn("[path_b] serverKP NOT in session info -- daemon likely stock");
+        log_warn("[path_b] Path B requires patched mobileactivationd");
+    }
+
+    plist_free(state);
+
+    if (!is_jailbroken) {
+        log_error("[path_b] PATH B REQUIRES JAILBREAK");
+        log_error("[path_b] Your device does not appear to be jailbroken, "
+                  "or mobileactivationd is not patched. Path B cannot work "
+                  "without a patched daemon that accepts local responses.");
+        return -1;
+    }
+
+    log_info("[path_b] Jailbreak check passed -- proceeding with Path B");
+    return 0;
+}
+
+/*
+ * step_session_handshake -- Steps 6-8/10: session info + drmHandshake +
  * activation info.  On success, *out_response and *out_info are set
  * (caller must free both).
  */
@@ -218,8 +270,8 @@ int step_session_handshake(device_info_t *dev,
     plist_t info     = NULL;
     int     rc;
 
-    /* Step 5: get session info blob from device */
-    log_info("[path_b] Step 5/10: Requesting session info...");
+    /* Step 6: get session info blob from device */
+    log_info("[path_b] Step 6/10: Requesting session info...");
     rc = session_get_info(dev, &session);
     if (rc != 0 || !session) {
         log_error("[path_b] Failed to get session info");
@@ -227,8 +279,8 @@ int step_session_handshake(device_info_t *dev,
     }
     log_info("[path_b] Session info retrieved");
 
-    /* Step 6: perform local drmHandshake */
-    log_info("[path_b] Step 6/10: Performing drmHandshake...");
+    /* Step 7: perform local drmHandshake */
+    log_info("[path_b] Step 7/10: Performing drmHandshake...");
     rc = session_drm_handshake(dev, session, &response);
     if (rc != 0 || !response) {
         log_error("[path_b] drmHandshake failed");
@@ -237,8 +289,8 @@ int step_session_handshake(device_info_t *dev,
     }
     log_info("[path_b] drmHandshake succeeded");
 
-    /* Step 7: create activation info with session response */
-    log_info("[path_b] Step 7/10: Creating activation info...");
+    /* Step 8: create activation info with session response */
+    log_info("[path_b] Step 8/10: Creating activation info...");
     rc = session_create_activation_info(dev, response, &info);
     if (rc != 0 || !info) {
         log_error("[path_b] Failed to create activation info");
