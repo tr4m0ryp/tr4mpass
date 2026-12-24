@@ -176,6 +176,11 @@ path_a_execute(device_info_t *dev)
     }
     log_info(LOG_TAG "PWND verified in serial descriptor");
 
+    if (stop_after == 2) {
+        log_info(LOG_TAG "staged run: stopping after step 2 (TR4MPASS_STOP_AFTER)");
+        return 0;
+    }
+
     /* Step 3: Load ramdisk */
     log_info(LOG_TAG "[3/8] Loading ramdisk");
     ret = path_a_load_ramdisk(dev);
