@@ -54,6 +54,7 @@ int parse_args(int argc, char *argv[], cli_opts_t *opts)
         { "probe-albert",   no_argument,       NULL, OPT_PROBE_ALBERT  },
         { "force-path-a",   no_argument,       NULL, 'a' },
         { "force-path-b",   no_argument,       NULL, 'b' },
+        { "force-path-c",   no_argument,       NULL, 'c' },
         { "cpid",           required_argument, NULL, OPT_CPID },
         { "ecid",           required_argument, NULL, OPT_ECID },
         { "help",           no_argument,       NULL, 'h' },
