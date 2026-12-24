@@ -1,5 +1,5 @@
-#ifndef PLIST_HELPERS_H
-#define PLIST_HELPERS_H
+#ifndef TR4MPASS_PLIST_HELPERS_H
+#define TR4MPASS_PLIST_HELPERS_H
 
 #include <stdint.h>
 #include "compat/plist_compat.h"
