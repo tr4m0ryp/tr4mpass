@@ -5,6 +5,7 @@
 #include <string.h>
 #include <inttypes.h>
 #include <unistd.h>
+#include <errno.h>
 
 #include "device/usb_dfu.h"
 #include "util/usb_helpers.h"
