@@ -137,7 +137,7 @@ MOCK_SRCS    = $(shell find tests/mocks -name '*.c')
 INT_SRCS      = $(shell find tests/integration -name '*.c' 2>/dev/null)
 # Production sources to include in the mock build.  We exclude:
 #   - src/main.c (has its own main())
-#   - src/exploit/* and src/device/usb_dfu.c (direct DFU/checkm8 h/w code)
+#   - src/exploit/* and src/device/usb_dfu*.c (direct DFU/checkm8 h/w code)
 MOCK_SUT_SRCS = $(shell find src -name '*.c' \
                   -not -path 'src/main.c' \
                   -not -path 'src/exploit/*' \
