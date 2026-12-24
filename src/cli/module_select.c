@@ -4,6 +4,7 @@
  * Extracted from main.c to keep the entry point under 300 lines.
  */
 
+#include <stdio.h>
 #include <string.h>
 
 #include "cli/module_select.h"
