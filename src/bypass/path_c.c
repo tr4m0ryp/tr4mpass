@@ -96,27 +96,27 @@ static int path_c_probe(device_info_t *dev)
     path_c_route_t route;
 
     if (!dev) {
-        log_error("[path_c] NULL device in probe");
+        log_error(LOG_TAG " NULL device in probe");
         return -1;
     }
 
     if (dev->checkm8_vulnerable != 0) {
-        log_debug("[path_c] Device is checkm8-vulnerable (A5-A11), skipping");
+        log_debug(LOG_TAG " Device is checkm8-vulnerable (A5-A11), skipping");
         return 0;
     }
 
     if (dev->is_dfu_mode != 1) {
-        log_debug("[path_c] Device not in DFU mode, skipping");
+        log_debug(LOG_TAG " Device not in DFU mode, skipping");
         return 0;
     }
 
     route = path_c_classify(dev);
     if (route == PATH_C_ROUTE_UNKNOWN) {
-        log_debug("[path_c] Unknown chip; leaving selection to Path B");
+        log_debug(LOG_TAG " Unknown chip; leaving selection to Path B");
         return 0;
     }
 
-    log_info("[path_c] A12+ device in DFU mode detected -- Path C candidate");
+    log_info(LOG_TAG " A12+ device in DFU mode detected -- Path C candidate");
     return 1;
 }
 
@@ -127,50 +127,50 @@ int path_c_preflight(const device_info_t *dev)
 
     switch (path_c_classify(dev)) {
     case PATH_C_ROUTE_USBLITER8_READY:
-        log_info("[path_c] Device is already pwned via usbliter8 "
+        log_info(LOG_TAG " Device is already pwned via usbliter8 "
                  "(iSerial marker found)");
-        log_info("[path_c] Next step runs on the RP2350 board, not this host:");
-        log_info("[path_c]   ./usbliter8ctl demote");
-        log_info("[path_c] then reboot -- a demoted device hactivates straight to");
-        log_info("[path_c] the home screen (gestalthax mechanism), no activation");
-        log_info("[path_c] server exchange needed.");
+        log_info(LOG_TAG " Next step runs on the RP2350 board, not this host:");
+        log_info(LOG_TAG "   ./usbliter8ctl demote");
+        log_info(LOG_TAG " then reboot -- a demoted device hactivates straight to");
+        log_info(LOG_TAG " the home screen (gestalthax mechanism), no activation");
+        log_info(LOG_TAG " server exchange needed.");
         return 0;
 
     case PATH_C_ROUTE_NEEDS_USBLITER8:
-        log_error("[path_c] A12/A13/S4/S5 device without a bootrom exploit.");
-        log_error("[path_c] The legacy session-activation route is dead on "
+        log_error(LOG_TAG " A12/A13/S4/S5 device without a bootrom exploit.");
+        log_error(LOG_TAG " The legacy session-activation route is dead on "
                   "iOS 26.2+");
-        log_error("[path_c] (factory activation commands removed; nonce barrier "
+        log_error(LOG_TAG " (factory activation commands removed; nonce barrier "
                   "--");
-        log_error("[path_c] see 26.3-vulnerability.md). The viable route:");
-        log_error("[path_c]   1. Flash usbliter8 firmware onto an RP2350 board");
-        log_error("[path_c]   2. Enter DFU, move the device to the board "
+        log_error(LOG_TAG " see 26.3-vulnerability.md). The viable route:");
+        log_error(LOG_TAG "   1. Flash usbliter8 firmware onto an RP2350 board");
+        log_error(LOG_TAG "   2. Enter DFU, move the device to the board "
                   "(~1 s run)");
-        log_error("[path_c]   3. Replug here -- iSerial will carry "
+        log_error(LOG_TAG "   3. Replug here -- iSerial will carry "
                   "PWND:[usbliter8]");
-        log_error("[path_c] Then run this command again to get demote guidance.");
-        log_error("[path_c] Research fallback for iOS <= 26.1: --force-path-b");
+        log_error(LOG_TAG " Then run this command again to get demote guidance.");
+        log_error(LOG_TAG " Research fallback for iOS <= 26.1: --force-path-b");
         return -1;
 
     case PATH_C_ROUTE_THEORETICAL:
-        log_error("[path_c] A12X/Z: usbliter8 lists this chip as theoretically");
-        log_error("[path_c] possible but NOT implemented upstream. No supported");
-        log_error("[path_c] route exists today.");
-        log_error("[path_c] Research fallback: --force-path-b");
+        log_error(LOG_TAG " A12X/Z: usbliter8 lists this chip as theoretically");
+        log_error(LOG_TAG " possible but NOT implemented upstream. No supported");
+        log_error(LOG_TAG " route exists today.");
+        log_error(LOG_TAG " Research fallback: --force-path-b");
         return -1;
 
     case PATH_C_ROUTE_UNSUPPORTED:
-        log_error("[path_c] %s (CPID 0x%04X): no public bootrom vector.",
+        log_error(LOG_TAG " %s (CPID 0x%04X): no public bootrom vector.",
                   dev->chip_name[0] ? dev->chip_name : "(unknown)", dev->cpid);
-        log_error("[path_c] A14+ configures the USB DART correctly, so the");
-        log_error("[path_c] usbliter8 primitive does not apply. Not supported.");
+        log_error(LOG_TAG " A14+ configures the USB DART correctly, so the");
+        log_error(LOG_TAG " usbliter8 primitive does not apply. Not supported.");
         return -1;
 
     case PATH_C_ROUTE_UNKNOWN:
-        log_warn("[path_c] Unidentified chip (CPID 0x%04X) -- no usbliter8 "
+        log_warn(LOG_TAG " Unidentified chip (CPID 0x%04X) -- no usbliter8 "
                  "route.", dev->cpid);
-        log_warn("[path_c] Use --force-path-b to attempt the legacy session flow");
-        log_warn("[path_c] (research only; expect the nonce barrier on "
+        log_warn(LOG_TAG " Use --force-path-b to attempt the legacy session flow");
+        log_warn(LOG_TAG " (research only; expect the nonce barrier on "
                  "iOS 26.2+).");
         return -1;
     }
@@ -191,21 +191,21 @@ static int path_c_execute(device_info_t *dev)
     int preflight_rc;
 
     if (!dev) {
-        log_error("[path_c] NULL device in execute");
+        log_error(LOG_TAG " NULL device in execute");
         return -1;
     }
 
-    log_info("[path_c] === Path C: usbliter8-assisted demotion ===");
-    log_info("[path_c] Device: %s (CPID 0x%04X, ECID 0x%llX)",
+    log_info(LOG_TAG " === Path C: usbliter8-assisted demotion ===");
+    log_info(LOG_TAG " Device: %s (CPID 0x%04X, ECID 0x%llX)",
              dev->product_type, dev->cpid,
              (unsigned long long)dev->ecid);
 
     preflight_rc = path_c_preflight(dev);
     if (preflight_rc == 0) {
-        log_info("[path_c] Host guidance complete. Demotion still has to run");
-        log_info("[path_c] on the RP2350; no host-side bypass was attempted.");
+        log_info(LOG_TAG " Host guidance complete. Demotion still has to run");
+        log_info(LOG_TAG " on the RP2350; no host-side bypass was attempted.");
     } else {
-        log_error("[path_c] No host-side Path C action is available.");
+        log_error(LOG_TAG " No host-side Path C action is available.");
     }
 
     return -1;
