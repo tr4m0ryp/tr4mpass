@@ -208,7 +208,7 @@ parse_device_info() {
                 ;;
             *)
                 DEV_CHECKM8="NO"
-                DEV_BYPASS="Path B (identity, A12+)"
+                DEV_BYPASS="Path B (A12+ session activation, iOS 12-26.1)"
                 DEV_STATUS="SUPPORTED"
                 ;;
         esac
