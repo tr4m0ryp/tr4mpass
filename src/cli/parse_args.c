@@ -19,7 +19,8 @@
 
 static void print_usage(const char *prog)
 {
-    printf("Usage: %s [OPTIONS]\n\n"
+    printf("Usage: %s [OPTIONS]\n"
+           "       %s doctor [-v]      Run environment preflight diagnostics and exit\n\n"
            "Options:\n"
            "  -v, --verbose          Enable debug logging + env summary\n"
            "  -n, --dry-run          Show what would run, do not execute\n"
