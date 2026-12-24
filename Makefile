@@ -81,7 +81,7 @@ CHIP_DB_CANARY_BIN = tests/chip_db_canary.bin
 
 .chip-db-canary: tests/chip_db_canary.c include/device/chip_db_table.h \
                  include/device/chip_db_table_rop.h include/device/chip_db.h
-	@$(CC) -Wall -Wextra -std=c99 -D_GNU_SOURCE -O2 -Iinclude \
+	@$(CC) $(CFLAGS) -Iinclude \
 	    -DSTRICT_CHIP_DB=$(STRICT_CHIP_DB) \
 	    tests/chip_db_canary.c -o $(CHIP_DB_CANARY_BIN)
 	@./$(CHIP_DB_CANARY_BIN)

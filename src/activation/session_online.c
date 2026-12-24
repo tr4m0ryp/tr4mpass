@@ -100,7 +100,7 @@ int session_drm_handshake_online(device_info_t *dev, plist_t session_info,
     (void)dev;
 
     if (!session_info || !handshake_response) {
-        log_error("[session_online] NULL args to drm_handshake_online");
+        log_error(LOG_TAG " NULL args to drm_handshake_online");
         return -1;
     }
     *handshake_response = NULL;
@@ -111,13 +111,13 @@ int session_drm_handshake_online(device_info_t *dev, plist_t session_info,
      * (~44 KB) plus the surrounding XML plist structure. */
     plist_to_xml(session_info, &xml, &xml_len);
     if (!xml || xml_len == 0) {
-        log_error("[session_online] Failed to serialize session_info to XML");
+        log_error(LOG_TAG " Failed to serialize session_info to XML");
         return -1;
     }
 
-    log_info("[session_online] POST %u bytes -> drmHandshake...", xml_len);
+    log_info(LOG_TAG " POST %u bytes -> drmHandshake...", xml_len);
 
-    if (http_post(DRM_HANDSHAKE_URL, xml, (size_t)xml_len,
+    if (session_http_post(DRM_HANDSHAKE_URL, xml, (size_t)xml_len,
                   "application/x-apple-plist", &resp) != 0) {
         free(xml);
         free(resp.data);
