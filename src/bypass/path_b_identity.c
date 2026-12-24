@@ -154,21 +154,47 @@ int path_b_manipulate_identity(device_info_t *dev)
     }
     log_info(LOG_TAG "Modified serial: %s", modified);
 
-    /*
-     * Step 4: write modified serial via iRecovery setenv.  The setenv
-     * return code (checked in path_b_write_serial_irecovery) is iBoot's
-     * acknowledgement.  We do NOT read the USB serial descriptor back to
-     * verify: setenv changes the serial-number env var, not the
-     * iBoot-generated serial_string descriptor, so a descriptor read-back
-     * never reflects the marker and would false-fail.
-     */
+    /* Step 4: write modified serial via iRecovery setenv */
     log_info(LOG_TAG "Writing modified serial...");
     rc = path_b_write_serial(dev, modified);
     if (rc != 0) {
         log_error(LOG_TAG "Failed to write modified serial");
-        return -1;
+        return PATH_B_ID_ERROR;
     }
 
-    log_info(LOG_TAG "Identity manipulation succeeded");
-    return 0;
+    /*
+     * Step 5: read the ACTUAL USB string descriptor back and compare.
+     *
+     * irecv_setenv writes to iBoot's env-var store, but the USB string
+     * descriptor (iSerialNumber) is a separate store that iBoot generates
+     * at boot.  On A12+ the descriptor is NOT regenerated from the
+     * env-var, so the readback will show the original serial.  Session
+     * activation via patched mobileactivationd reads the env-var, not the
+     * descriptor, so the bypass works regardless.  The readback is purely
+     * diagnostic: it distinguishes "descriptor confirmed" from "env-var
+     * only" so the user (and logs) know exactly what happened.
+     */
+    {
+        char descriptor[DFU_SERIAL_MAX] = {0};
+        int  read_rc;
+
+        log_info(LOG_TAG "Reading USB descriptor serial for verification...");
+        read_rc = path_b_read_serial(dev, descriptor, sizeof(descriptor));
+
+        if (read_rc != 0) {
+            log_warn(LOG_TAG " Could not read USB descriptor for verification "
+                     "(non-fatal, env-var write succeeded)");
+            return PATH_B_ID_ENVVAR_ONLY;
+        }
+
+        if (strstr(descriptor, "PWND:") != NULL) {
+            log_info(LOG_TAG " identity written and USB descriptor updated");
+            return PATH_B_ID_DESCRIPTOR_CONFIRMED;
+        }
+
+        log_warn(LOG_TAG " identity env-var written but USB descriptor "
+                 "unchanged (expected on A12+). Session activation does "
+                 "not depend on descriptor match");
+        return PATH_B_ID_ENVVAR_ONLY;
+    }
 }
