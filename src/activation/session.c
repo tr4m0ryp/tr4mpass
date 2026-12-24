@@ -240,6 +240,23 @@ int session_get_info(device_info_t *dev, plist_t *session_info)
         return -1;
     }
 
+    /* Save session_info XML to /tmp for debugging */
+    {
+        char *xml = NULL;
+        uint32_t xml_len = 0;
+        plist_to_xml(*session_info, &xml, &xml_len);
+        if (xml) {
+            FILE *f = fopen("/tmp/session_info.xml", "w");
+            if (f) {
+                fputs(xml, f);
+                fclose(f);
+                log_info("%s Session info saved to /tmp/session_info.xml "
+                         "(%u bytes)", LOG_TAG, (unsigned)xml_len);
+            }
+            free(xml);
+        }
+    }
+
     log_info("%s Retrieved session info from device", LOG_TAG);
     return 0;
 }
