@@ -103,28 +103,20 @@ static plist_t build_offline_handshake(device_info_t *dev,
                                        plist_t session_info)
 {
     plist_t response = NULL;
+    plist_t hrm_node = NULL;
     plist_t fdr_blob = NULL;
     plist_t su_info = NULL;
-    plist_t hrm_node = NULL;
+    plist_t server_kp_node = NULL;
+    plist_t collection_blob = NULL;
+    plist_t activation_cert = NULL;
 
     if (!dev || !session_info) return NULL;
 
     response = plist_new_dict();
     if (!response) return NULL;
 
-    /* Extract HandshakeRequestMessage -- online would POST this to apple.com,
-     * offline echoes it back (patched daemon skips crypto validation). */
-    hrm_node = plist_dict_get_item(session_info, "HandshakeRequestMessage");
-
-    /* FDRBlob: empty in offline mode -- patched daemon skips FDR check */
-    fdr_blob = plist_new_data("", 0);
-    plist_dict_set_item(response, "FDRBlob", fdr_blob);
-
-    /* SUInfo: empty dict -- not required for offline activation */
-    su_info = plist_new_dict();
-    plist_dict_set_item(response, "SUInfo", su_info);
-
     /* HandshakeResponseMessage: echo request back (accepted post-patch) */
+    hrm_node = plist_dict_get_item(session_info, "HandshakeRequestMessage");
     if (hrm_node) {
         plist_dict_set_item(response, "HandshakeResponseMessage",
                             plist_copy(hrm_node));
@@ -133,17 +125,86 @@ static plist_t build_offline_handshake(device_info_t *dev,
                             plist_new_data("", 0));
     }
 
-    /* serverKP: empty -- session encryption bypassed post-patch */
-    plist_dict_set_item(response, "serverKP",
-                        plist_new_data("", 0));
+    /* FDRBlob: pass through from session_info if present, else empty */
+    fdr_blob = plist_dict_get_item(session_info, "FDRBlob");
+    if (fdr_blob) {
+        plist_dict_set_item(response, "FDRBlob", plist_copy(fdr_blob));
+    } else {
+        plist_dict_set_item(response, "FDRBlob", plist_new_data("", 0));
+    }
 
-    /* Carry device UDID through the session */
-    plist_dict_set_item(response, "UniqueDeviceID",
-                        plist_new_string(dev->udid));
+    /* SUInfo: pass through or empty dict */
+    su_info = plist_dict_get_item(session_info, "SUInfo");
+    if (su_info) {
+        plist_dict_set_item(response, "SUInfo", plist_copy(su_info));
+    } else {
+        plist_dict_set_item(response, "SUInfo", plist_new_dict());
+    }
 
-    log_info("%s Built offline handshake response for UDID %s",
-             LOG_TAG, dev->udid);
+    /*
+     * serverKP must be a valid 32-byte key package.  Length 0 caused
+     * mobileactivationd to reject the handshake.  Reuse the one from
+     * session_info if available, otherwise generate a zero-filled
+     * 32-byte block.
+     */
+    server_kp_node = plist_dict_get_item(session_info, "serverKP");
+    if (server_kp_node) {
+        plist_dict_set_item(response, "serverKP",
+                            plist_copy(server_kp_node));
+        log_debug("%s Reusing serverKP from session_info", LOG_TAG);
+    } else {
+        /* $\text{serverKP} \in \{0\}^{32}$ -- zero-filled placeholder */
+        unsigned char server_kp[32] = {0};
+        plist_dict_set_item(response, "serverKP",
+                            plist_new_data((const char *)server_kp,
+                                           sizeof(server_kp)));
+        log_debug("%s Using generated zero serverKP (32 bytes)", LOG_TAG);
+    }
 
+    /* CollectionBlob: FairPlay DRM collection data from device */
+    collection_blob = plist_dict_get_item(session_info, "CollectionBlob");
+    if (collection_blob) {
+        plist_dict_set_item(response, "CollectionBlob",
+                            plist_copy(collection_blob));
+    } else {
+        plist_dict_set_item(response, "CollectionBlob",
+                            plist_new_data("", 0));
+    }
+
+    /* UniqueDeviceID: prefer dev struct, fall back to session_info */
+    if (strlen(dev->udid) > 0) {
+        plist_dict_set_item(response, "UniqueDeviceID",
+                            plist_new_string(dev->udid));
+    } else {
+        plist_t udid_node = plist_dict_get_item(session_info,
+                                                "UniqueDeviceID");
+        if (udid_node)
+            plist_dict_set_item(response, "UniqueDeviceID",
+                                plist_copy(udid_node));
+    }
+
+    /* ActivationCert: device certificate chain for FairPlay */
+    activation_cert = plist_dict_get_item(session_info, "ActivationCert");
+    if (activation_cert) {
+        plist_dict_set_item(response, "ActivationCert",
+                            plist_copy(activation_cert));
+    } else {
+        plist_dict_set_item(response, "ActivationCert",
+                            plist_new_data("", 0));
+    }
+
+    plist_dict_set_item(response, "ActivationState",
+                        plist_new_string("Unactivated"));
+
+    /* BasebandInfo: carrier/modem data if present */
+    {
+        plist_t bb_info = plist_dict_get_item(session_info, "BasebandInfo");
+        if (bb_info)
+            plist_dict_set_item(response, "BasebandInfo",
+                                plist_copy(bb_info));
+    }
+
+    log_info("%s Built offline handshake response", LOG_TAG);
     return response;
 }
 
