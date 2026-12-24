@@ -26,7 +26,12 @@ static size_t write_cb(void *ptr, size_t size, size_t nmemb, void *ud)
     struct resp_buf *b = ud;
     size_t add = size * nmemb;
     uint8_t *tmp = realloc(b->data, b->len + add + 1);
-    if (!tmp) return 0;
+    if (!tmp) {
+        free(b->data);
+        b->data = NULL;
+        b->len  = 0;
+        return 0;
+    }
     b->data = tmp;
     memcpy(b->data + b->len, ptr, add);
     b->len += add;
