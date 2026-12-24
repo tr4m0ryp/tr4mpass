@@ -145,7 +145,7 @@ static int blob_from_plist_node(plist_t node, cert_blob_t *out)
         }
         sl = strlen(s);
         out->data = b64_decode(s, sl, &dl);
-        free(s);
+        plist_mem_free(s);
         if (!out->data || dl == 0) {
             free(out->data);
             out->data = NULL;
