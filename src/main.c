@@ -106,31 +106,35 @@ static void register_modules(void)
 /* DIAG: improved unsupported-device diagnostics (P3) */
 static void print_module_diagnostics(const device_info_t *dev)
 {
-    log_error("[device] This phone is not compatible with any available bypass method");
-    log_error("[device]   CPID=0x%04X Chip=%s DFU=%s checkm8=%s",
-              dev->cpid,
-              dev->chip_name[0] ? dev->chip_name : "(unknown)",
-              dev->is_dfu_mode ? "YES" : "NO",
-              dev->checkm8_vulnerable ? "YES" : "NO");
+    char diag[256];
+
+    snprintf(diag, sizeof(diag),
+             "No compatible bypass module (DFU=%s CPID=0x%04X Chip=%s checkm8=%s)",
+             dev->is_dfu_mode ? "YES" : "NO", dev->cpid,
+             dev->chip_name[0] ? dev->chip_name : "(unknown)",
+             dev->checkm8_vulnerable ? "YES" : "NO");
 
     if (!dev->is_dfu_mode) {
-        log_error("[device] Your phone needs to be in DFU mode (black screen, no logo) for this to work.\n"
-                  "[device]   See the DFU instructions above, or search online for 'enter DFU mode' + your iPhone model.");
+        err_ctx(ERR_DFU_MODE, diag,
+                "Your phone needs to be in DFU mode (black screen, no logo). "
+                "See DFU instructions for your model");
     } else if (!dev->checkm8_vulnerable && dev->cpid != 0) {
-        /* A12+ detected but Path B probe rejected it */
-        log_error("[device] This iPhone uses an %s chip (A12+). Path B supports A12+ on iOS 12 through 26.1.\n"
-                  "[device]   iOS 26.2+ removed the factory activation commands Path B uses.\n"
-                  "[device]   Your device was detected as: %s (chip ID: 0x%04X)",
-                  dev->chip_name[0] ? dev->chip_name : "unknown chip",
-                  dev->chip_name[0] ? dev->chip_name : "unknown chip",
-                  dev->cpid);
+        /* A12+ detected but Path B probe rejected it -- leave iOS 26.2+
+         * messaging intact per user request. */
+        err_ctx(ERR_CHIP_UNSUPPORTED, diag,
+                "This chip (A12+) needs Path B, which supports iOS 12-26.1. "
+                "iOS 26.2+ removed the factory activation commands Path B uses");
     } else if (dev->cpid == 0) {
-        log_error("[device] Could not read your phone's chip ID.\n"
-                  "[device]   Try reconnecting the USB cable and re-entering DFU mode (black screen, no logo).");
+        err_ctx(ERR_CPID_UNPARSED, diag,
+                "Try reconnecting USB and re-entering DFU mode, or use --cpid to set manually");
     } else if (dev->chip_name[0] == '\0' ||
                strcmp(dev->chip_name, "Unknown") == 0) {
-        log_error("[device] Your phone's chip (ID: 0x%04X) is not recognized by this tool.\n"
-                  "[device]   This phone model may not be supported yet. Please report your device model.", dev->cpid);
+        err_ctx(ERR_CHIP_UNSUPPORTED, diag,
+                "Chip not found in the chip database. "
+                "This phone model may not be supported yet");
+    } else {
+        err_ctx(ERR_CHIP_UNSUPPORTED, diag,
+                "No registered bypass module matched this device");
     }
 }
 
