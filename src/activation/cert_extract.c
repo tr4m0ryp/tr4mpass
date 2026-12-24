@@ -222,7 +222,8 @@ int cert_extract_device_certificate(lockdownd_client_t client,
 
     rc = lookup_blob(client, DOMAIN_LOCKDOWN, "DeviceCertificate", out);
     if (rc != 0) {
-        log_error("%s DeviceCertificate extraction failed", LOG_TAG);
+        log_error("%s Could not extract DeviceCertificate. Device may not "
+                  "be in the expected state (paired and unlocked).", LOG_TAG);
         return -1;
     }
     log_info("%s Extracted DeviceCertificate (%zu bytes)", LOG_TAG, out->len);
