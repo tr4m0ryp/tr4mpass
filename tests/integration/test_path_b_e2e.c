@@ -45,7 +45,9 @@
 
 /*
  * Identity manipulation happy path.  Asserts:
- *   - path_b_manipulate_identity returns 0,
+ *   - path_b_manipulate_identity returns >= 0 (DESCRIPTOR_CONFIRMED or
+ *     ENVVAR_ONLY -- both are non-error; the mock does not update the
+ *     USB descriptor on setenv so ENVVAR_ONLY is the expected result),
  *   - irecv_setenv("serial-number", ...) contained "PWND:[checkm8]",
  *   - irecv_saveenv persisted the change.
  */
@@ -73,7 +75,12 @@ test_path_b_e2e_identity_manipulation_succeeds(void)
     mock_irecv_set_device_info(0x1281, dev.ecid, current_serial);
 
     rc = path_b_manipulate_identity(&dev);
-    ASSERT_EQ(rc, 0);
+    /* Accept both DESCRIPTOR_CONFIRMED (0) and ENVVAR_ONLY (1).
+     * The mock doesn't update the USB descriptor on setenv, so we
+     * expect ENVVAR_ONLY in the test harness.  PATH_B_ID_ERROR (-1)
+     * would be a failure. */
+    ASSERT_TRUE(rc == PATH_B_ID_DESCRIPTOR_CONFIRMED ||
+                rc == PATH_B_ID_ENVVAR_ONLY);
 
     for (i = 0; i < mock_get_call_count(); i++) {
         const char *line = mock_get_call_log(i);
