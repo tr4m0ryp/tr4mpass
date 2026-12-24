@@ -18,14 +18,15 @@
  *     to the 3-arg or 4-arg form as detected at build time.
  */
 
+#include <stdint.h>
 #include <plist/plist.h>
 #include <stdlib.h>
 
-#ifndef TP_PLIST_HAS_MEM_FREE
-    /* Pre-2.3: no plist_mem_free(); libplist used plain malloc/free. */
-    #ifndef plist_mem_free
-        #define plist_mem_free(p) free(p)
-    #endif
+#if !defined(TP_PLIST_HAS_MEM_FREE)
+    /* Pre-2.3: no plist_mem_free(); libplist used plain malloc/free.
+     * plist_mem_free is a function in libplist, not a macro, so the flag
+     * alone decides whether this fallback applies. */
+    #define plist_mem_free(p) free(p)
 #endif
 
 static inline void tp_plist_mem_free(void *p)
