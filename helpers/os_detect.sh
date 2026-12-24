@@ -79,6 +79,27 @@ detect_os() {
     esac
 }
 
+# preflight_wsl_path -- Refuse to run from a Windows-mounted path.
+# On WSL the 9p /mnt/<drive> mount breaks USB passthrough performance
+# and corrupts timing-sensitive DFU transfers.  Must be called after
+# detect_os sets DETECTED_OS.
+# Uses:  DETECTED_OS, SCRIPT_DIR (from start.sh)
+preflight_wsl_path() {
+    if [ "$DETECTED_OS" != "wsl" ]; then
+        return 0
+    fi
+
+    case "${SCRIPT_DIR:-}" in
+        /mnt/[a-zA-Z]/*)
+            msg_err "This repo is checked out on a Windows-mounted path: $SCRIPT_DIR"
+            msg_info "WSL's /mnt/<drive> filesystem breaks USB passthrough performance and can"
+            msg_info "corrupt timing-sensitive DFU transfers. Clone into your Linux home instead:"
+            msg_info "  cd ~ && git clone <this-repo-url> tr4mpass && cd tr4mpass && ./start.sh"
+            exit 1
+            ;;
+    esac
+}
+
 # detect_linux_pm -- Identify the system's package manager.
 # Sets:  LINUX_PM  ("apt" | "dnf" | "pacman" | "zypper" | "apk")
 # Exits: 1 if no supported package manager is found
