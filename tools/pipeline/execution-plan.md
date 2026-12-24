@@ -10,7 +10,7 @@
 >
 > Companion docs:
 > [`palera1n-comparison.md`](palera1n-comparison.md)
-> (routes) · [`apple-silicon-usbc/`](apple-silicon-usbc/README.md)
+> (routes) · [`apple-silicon/`](apple-silicon/README.md)
 > (E0→E20b log).
 
 ---
@@ -50,8 +50,8 @@ is, and re-runs are safe.
 | # | Task | File | Acceptance criterion |
 |---|---|---|---|
 | 0.1 | **Skip-if-pwned on macOS**: the fast path `checkm8_verify_pwned()==1 → skip` is behind `#if !defined(__APPLE__)`. Port it to Apple (IOKit serial read, without touching EP0) so that `./tr4mpass` is safely re-entrant. | `src/exploit/checkm8.c` | 2nd consecutive run on a pwned device: log `already processed, skipping`, 0 USB requests written. |
-| 0.2 | **`scripts/fetch_images.sh`**: orchestrates `ipsw_pull.py` for iBSS/iBEC/devicetree/ramdisk/trustcache from the IPSW of the detected version; writes the paths into an env file ready to `source`. | `scripts/` (new) | A `source env` provides the 4 `TR4MPASS_*_PATH` variables non-empty, files non-empty. |
-| 0.3 | **`scripts/run_path_a.sh`**: assembles the env (`TR4MPASS_*`) then runs `./tr4mpass -v` with timestamped `tee`; captures the exit code; prints the final serial. | `scripts/` (new) | The script refuses to run if a required `TR4MPASS_*` is missing (message listing the missing ones). |
+| 0.2 | **`tools/pipeline/fetch_images.sh`**: orchestrates `ipsw_pull.py` for iBSS/iBEC/devicetree/ramdisk/trustcache from the IPSW of the detected version; writes the paths into an env file ready to `source`. | `tools/pipeline/` (new) | A `source env` provides the 4 `TR4MPASS_*_PATH` variables non-empty, files non-empty. |
+| 0.3 | **`tools/pipeline/run_path_a.sh`**: assembles the env (`TR4MPASS_*`) then runs `./tr4mpass -v` with timestamped `tee`; captures the exit code; prints the final serial. | `tools/pipeline/` (new) | The script refuses to run if a required `TR4MPASS_*` is missing (message listing the missing ones). |
 | 0.4 | **Staged execution**: variable `TR4MPASS_STOP_AFTER=<n>` read by `path_a_execute` to stop after step n (default 8). Makes it possible to validate [3/8]+[4/8] without touching `mobileactivationd`. | `src/bypass/path_a.c` | `STOP_AFTER=4`: steps 5-8 are neither logged nor executed; exit 0. |
 | 0.5 | Verify build/tests after each change (`make`, `make test` 62/62). | — | 0 warning, 62/62. |
 
@@ -65,16 +65,16 @@ executable, usage doc at the top of each script.
 Goal: settle the **only** remaining technical question — do post-pwn USB
 transitions survive the direct USB-C cable?
 
-**Scripts**: already written (`scripts/ramdisk_test_ibss.sh`,
-`scripts/detect_ios.sh`, `scripts/ipsw_pull.py`). Two passes:
+**Scripts**: already written (`tools/pipeline/ramdisk_test_ibss.sh`,
+`tools/pipeline/detect_ios.sh`, `tools/pipeline/ipsw_pull.py`). Two passes:
 
 ```sh
 # Pass 1 — consumes the current pwned state, detects iOS, pulls the iBSS
-scripts/ramdisk_test_ibss.sh
+tools/pipeline/ramdisk_test_ibss.sh
 # … then back to DFU (buttons) + re-pwn:
 ./tr4mpass -v
 # Pass 2 — detection from cache: iBSS upload + PID 0x1281 monitoring
-scripts/ramdisk_test_ibss.sh
+tools/pipeline/ramdisk_test_ibss.sh
 ```
 
 | Result | Decision |
@@ -101,7 +101,7 @@ that `path_a_ramdisk.c` requires.
 | Trustcache (iOS 14+ only) | `TR4MPASS_TRUSTCACHE_PATH` | optional | — |
 
 ```sh
-scripts/fetch_images.sh            # → writes ~/.cache/tr4mpass/images/env.sh
+tools/pipeline/fetch_images.sh            # → writes ~/.cache/tr4mpass/images/env.sh
 source ~/.cache/tr4mpass/images/env.sh
 ```
 
@@ -144,7 +144,7 @@ option B (Dora2) is dead ⇒ **option C (manual pipeline:
 `ipsw mount rdisk` → dropbear/jbinit injection → iBoot64Patcher →
 img4tool/IMG4 rebuild) is the remaining path** — it is more work
 than expected, and the `TR4MPASS_PATCHED_MAD` blocker remains entirely.
-`scripts/build_ramdisk_ssh.sh` implements the runtime gate: if a future
+`tools/pipeline/build_ramdisk_ssh.sh` implements the runtime gate: if a future
 `ipsw ssh ramdisk` appears, the script will use it; otherwise it fails
 with the exact upgrade command (no workaround).
 
@@ -180,7 +180,7 @@ source ~/.cache/tr4mpass/images/env.sh
 export TR4MPASS_PATCHED_MAD=/path/to/mobileactivationd.patched
 
 # Stage A: [1/8]+[2/8] (re-pwn) + [3/8] ramdisk + [4/8] patches — WITHOUT activation
-scripts/run_path_a.sh --stop-after 4
+tools/pipeline/run_path_a.sh --stop-after 4
 ```
 
 | Stage | Validated steps | Success gate |
@@ -199,7 +199,7 @@ state (classic restore possible at any time).
 ## Phase 5 — Full run
 
 ```sh
-scripts/run_path_a.sh     # [1/8] → [8/8], one pass, timestamped logs
+tools/pipeline/run_path_a.sh     # [1/8] → [8/8], one pass, timestamped logs
 ```
 
 **Final criterion**: device booted on iOS, activated, **cellular signal
@@ -238,9 +238,9 @@ entry in the log; README update (support table).
 | Asset | Status |
 |---|---|
 | checkm8 gaster-exact (E19) | ✅ proven on device |
-| `scripts/ipsw_pull.py` (Range-request) | ✅ tested (4 builds probed) |
-| `scripts/detect_ios.sh` | ✅ ready |
-| `scripts/ramdisk_test_ibss.sh` | ✅ ready, awaiting the run |
+| `tools/pipeline/ipsw_pull.py` (Range-request) | ✅ tested (4 builds probed) |
+| `tools/pipeline/detect_ios.sh` | ✅ ready |
+| `tools/pipeline/ramdisk_test_ibss.sh` | ✅ ready, awaiting the run |
 | `path_a_ramdisk.c` / `path_a_ssh*.c` / `activation/*` / `deletescript.c` | ✅ written, never executed |
 | Tests | ✅ 62/62, 0 warning |
 | Log E0→E20b | ✅ up to date |

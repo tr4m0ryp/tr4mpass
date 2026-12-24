@@ -1,9 +1,9 @@
 #!/bin/bash
 # build_ra1npoc.sh -- build the vendored ra1npoc loader + pongoterm.
 #
-# Sources: tools/ra1npoc (vendored, see tools/ra1npoc/README-tr4mpass.md
+# Sources: tools/payloads/ra1npoc (vendored, see tools/payloads/ra1npoc/README-tr4mpass.md
 # for provenance and the tr4mpass patches).
-# Outputs: "$(state_dir)/tools/ra1npoc" and "$(state_dir)/tools/pongoterm".
+# Outputs: "$(state_dir)/tools/payloads/ra1npoc" and "$(state_dir)/tools/pongoterm".
 #
 # Requirements: Xcode command line tools (xcrun clang, IOKit/CoreFoundation).
 # The payload headers are regenerated from dumpfiles/ (builtin.sh), so no
@@ -15,7 +15,7 @@ SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=lib.sh
 source "$SELF_DIR/lib.sh"
 
-RA1NPOC_DIR="$SELF_DIR/../tools/ra1npoc"
+RA1NPOC_DIR="$SELF_DIR/../tools/payloads/ra1npoc"
 OUT_DIR="$(state_dir)/tools"
 LOG="$(log_dir)/build-ra1npoc-$(date +%Y%m%d-%H%M%S).log"
 
@@ -44,7 +44,7 @@ require_file "ra1npoc" "$OUT_DIR/ra1npoc"
 require_file "pongoterm" "$OUT_DIR/pongoterm"
 
 echo "[4/3] building pongo_upload"
-PONGO_DIR="$SELF_DIR/../tools/pongo_upload"
+PONGO_DIR="$SELF_DIR/../tools/payloads/pongo_upload"
 clang -O2 -Wall -I"$PONGO_DIR" -o "$OUT_DIR/pongo_upload" \
     "$PONGO_DIR/pongo_main.c" "$PONGO_DIR/pongo_usb.c" \
     "$PONGO_DIR/pongo_xfer.c" \

@@ -5,19 +5,19 @@
 | E34–E50 | ⚠️ | Bypass tooling period: study of iPhone-Hacktivation-Toolkit, README conofor read in full, `mobileactivationd_ios13` downloaded and sha256 verified (`2454be8c…`, identical to the toolkit blob `99ed5e11…`), placed on the device as an inert copy `mobileactivationd_ios13_p24` | no public patched binary for iOS 14.x exists — a real port must patch the stock 14.6 binary |
 | E51–E53 | ✅ | "both renamed" state (`Setup.app` + `mobileactivationd` → `.tr4mpass`) freeboot **OK** that morning (screen: different greeter, not Setup.app) | observed once, not reproduced to date (cf. E67) |
 | E55–E57 | ⚠️ | Loader chain stabilized; multiple pongo/KPF landings (logs `e55_*`, `pongo-load-*`) | prepares the E60 KPF debugging |
-| E58 | ❌ | Pipeline rebuild lost `--kpf` → silent boot without KPF | `--kpf` is opt-in in `scripts/pongo_load_ramdisk.sh`: always check `cmd: modload` ≥ 1 in the pongo logs after each run |
+| E58 | ❌ | Pipeline rebuild lost `--kpf` → silent boot without KPF | `--kpf` is opt-in in `tools/pipeline/pongo_load_ramdisk.sh`: always check `cmd: modload` ≥ 1 in the pongo logs after each run |
 | #24 | ❌ | iOS-13 binary patched at the canonical location `/usr/libexec/mobileactivationd` → Apple bootloop (~30 s then reboot) | dyld 14.6 rejects the 13 binary → eternal launchd respawn; the loop disappears when the volume returns to factory layout |
 
 ## E60–E63 — THE KPF WEDGE: COMPLETE ROOT CAUSE
 
 | ID | Type | Finding | Decision/impact | Next action |
 |---|---|---|---|---|
-| **E60–E62** | ❌ | KPF upload: the 5 data chunks go through, then the **trailing zero-pad write** (184 B) stalls (`WritePipe at 0: 0xe0004051`) 3×/3; policy `36deb87` = full restart → deterministic re-stall | the full restart is fatal here; the old "recovering" build (in-place retry) had solved this same stall: indexed as the correct policy | edit `tools/pongo_upload.c` |
+| **E60–E62** | ❌ | KPF upload: the 5 data chunks go through, then the **trailing zero-pad write** (184 B) stalls (`WritePipe at 0: 0xe0004051`) 3×/3; policy `36deb87` = full restart → deterministic re-stall | the full restart is fatal here; the old "recovering" build (in-place retry) had solved this same stall: indexed as the correct policy | edit `tools/payloads/pongo_upload.c` |
 | **E63** | ❌ | On a fresh pongo, very first transaction: exactly the same stall → "upload order" and "50 MB first" hypotheses **falsified** | the wedge is the **shortened final write** itself[^note] ; the host-side ClearPipeStallBothEnds/r never unblocks it | host-side padding |
 | **pre-E64** | ✅✅ | KPF pre-padded to 16 KiB (`kpf_checkra1n_pad.bin`, 98,304 B): upload OK `+0 pad`… but `modload: short read` → **key discovery**: pongoOS completion is signalled on a **short final OUT chunk**; aligning to 16 KiB removes the terminator | the right padding = a multiple of 1 KiB **NOT** 16 KiB: `kpf_checkra1n_1k.bin` (88,064 B, +440 zeros); the short final chunk completes the xfer and the zeros behind it are ignored (pongo sizes by `newsz`) | canonical artifact for all future uploads |
-| **pre-E64** | ⚠️ | Editing bug caught by the log: with `pad=0`, the loop fell back into "pad retries exhausted" instead of success | added the early-return success path `pad==0` in `tools/pongo_upload.c` | — |
+| **pre-E64** | ⚠️ | Editing bug caught by the log: with `pad=0`, the loop fell back into "pad retries exhausted" instead of success | added the early-return success path `pad==0` in `tools/payloads/pongo_upload.c` | — |
 
-Summary of `tools/pongo_upload.c` (edited, not committed as of the date of this entry):
+Summary of `tools/payloads/pongo_upload.c` (edited, not committed as of the date of this entry):
 pad retry **in place** up to 8× (safe: pad = zeros + xfer sized by `newsz`, the surplus is ignored — duplication is therefore harmless *here*, UNLIKE a mid-file retry — cf. lesson E39/E41), + early success `pad==0`. Single build warning: unused static `ifc_reopen` (no impact).
 
 ## E64 — CANONICAL RECIPE + FALSIFICATION OF THE "PIN SNAPSHOT"
@@ -81,8 +81,8 @@ Forensics failure of the day, documented precisely:
 - Canonical artifacts: `~/.cache/tr4mpass/images/kpf_checkra1n_1k.bin`
   (88,064 B — the only correct padding); `kpf_checkra1n_pad.bin` (98,304 B)
   kept only as a negative artifact (16 KiB = terminator killed).
-- Tools: `tools/pongo_upload.c` (in-place pad-retry + early `pad==0`) and
-  `scripts/build_ssh_rd.sh` (`TR4MPASS_SKIP_AFC=1`) **edited, not
+- Tools: `tools/payloads/pongo_upload.c` (in-place pad-retry + early `pad==0`) and
+  `tools/pipeline/build_ssh_rd.sh` (`TR4MPASS_SKIP_AFC=1`) **edited, not
   committed as of the time of this writing** — commit with this entry.
 - Reference logs: `~/.cache/tr4mpass/logs/e64_* … e68_*` +
   `pongo-load-*`.

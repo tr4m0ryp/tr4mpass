@@ -168,16 +168,16 @@ palera1n documents as fragile on M-series USB-C ("may require
 manual unplugging and replugging **after** checkm8"). A problem
 distinct from E19, handled separately.
 
-**Tools built** (in `scripts/`, reusable without an agent):
+**Tools built** (in `tools/pipeline/`, reusable without an agent):
 
-- `scripts/ipsw_pull.py` — extraction of ONE file from a remote IPSW
+- `tools/pipeline/ipsw_pull.py` — extraction of ONE file from a remote IPSW
   via HTTP Range (reading the ZIP central directory at the end of the file,
   downloading only the targeted entry: ~300 KB instead of 2.2 GB).
   Subcommands: `list`, `url-for <device> <build>`, `probe`
   (extracts + searches for a needle, e.g. `iBoot-`), `fetch`.
-- `scripts/detect_ios.sh` — waits for the device in NORMAL mode and writes
+- `tools/pipeline/detect_ios.sh` — waits for the device in NORMAL mode and writes
   version/build/model to /tmp/ios_{version,build,model}.txt.
-- `scripts/ramdisk_test_ibss.sh` — full test A: iOS detection →
+- `tools/pipeline/ramdisk_test_ibss.sh` — full test A: iOS detection →
   iBSS pull → upload to pwned DFU → PID monitoring 0x1227→0x1281.
   Never touches the checkm8 stage (pre-supposes PWND).
 
@@ -198,14 +198,14 @@ pwned DFU.
 
 ```sh
 ## Pass 1 (consumes the pwned state): the device boots iOS, we read the version
-scripts/ramdisk_test_ibss.sh
+tools/pipeline/ramdisk_test_ibss.sh
 ## ... detection, iBSS download, then "device left pwned DFU"
 
 ## Back to DFU + re-pwn (reproducible, cf. E19):
 ## DFU buttons then ./tr4mpass -v
 
 ## Pass 2 (hidden detection): iBSS upload + PID monitoring
-scripts/ramdisk_test_ibss.sh
+tools/pipeline/ramdisk_test_ibss.sh
 ```
 
 Success criterion: final `PASS` (PID 0x1281 observed without replug). In

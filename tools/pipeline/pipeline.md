@@ -19,19 +19,19 @@ pwns device and boots the SSH ramdisk *reliably* today, end to end:
 
 ```mermaid
 flowchart LR
-    A["DFU<br/>(USB PID 0x1227)"] -->|"tools/ra1npoc<br/>(poc stages 1-4 + boot)"| B["pongoOS<br/>(USB PID 0x4141)"]
-    B -->|"scripts/boot_sshrd.sh<br/>KPF first (padded 1 KiB)"| C["ramdisk<br/>booted with KPF"]
+    A["DFU<br/>(USB PID 0x1227)"] -->|"tools/payloads/ra1npoc<br/>(poc stages 1-4 + boot)"| B["pongoOS<br/>(USB PID 0x4141)"]
+    B -->|"tools/pipeline/boot_sshrd.sh<br/>KPF first (padded 1 KiB)"| C["ramdisk<br/>booted with KPF"]
     C --> D["SSH dropbear<br/>iproxy 2223 -> 22"]
 ```
 
 | Stage | What | Tool/command | Proof marker |
 |---|---|---|---|
 | 0 | Device in DFU | manual: Power+Home 10 s → black → release Power, hold Home ~5 s | `ioreg -p IOUSB` shows `4647` (0x1227) |
-| 1–4 | checkm8 exploit stages (reset → setup → spray → overwrite, gaster-style reset between every stage; E19 proof `PWND:[checkm8]`). Two ways to run them: our C worker `./tr4mpass -v` (`src/exploit/checkm8.c`), **or** `tools/ra1npoc`, whose bundled poc does the same job and continues straight into the next stage — **today's canonical chain uses ra1npoc** | `~/.cache/tr4mpass/tools/ra1npoc` (built by `scripts/build_ra1npoc.sh`) | phone screen stays black; then pongo appears |
+| 1–4 | checkm8 exploit stages (reset → setup → spray → overwrite, gaster-style reset between every stage; E19 proof `PWND:[checkm8]`). Two ways to run them: our C worker `./tr4mpass -v` (`src/exploit/checkm8.c`), **or** `tools/payloads/ra1npoc`, whose bundled poc does the same job and continues straight into the next stage — **today's canonical chain uses ra1npoc** | `~/.cache/tr4mpass/tools/payloads/ra1npoc` (built by `tools/pipeline/build_ra1npoc.sh`) | phone screen stays black; then pongo appears |
 | 5 | pongoOS shell | ra1npoc output end | `ioreg` shows `16705` (0x4141) |
-| 6 | KPF loaded (kernel patches for Ramsey/MAC-etc freeboot) | `scripts/boot_sshrd.sh` uploads the **pre-padded** KPF `kpf_checkra1n_1k.bin` (88 064 B — padded to a 1 KiB multiple, *never* 16 KiB: pongoOS finishes a transfer on a *short* final OUT chunk, so full alignment kills the terminator and `modload` hangs on "short read"; see journal E60–E64) → `cmd modload` | `|KPF_OK|` |
+| 6 | KPF loaded (kernel patches for Ramsey/MAC-etc freeboot) | `tools/pipeline/boot_sshrd.sh` uploads the **pre-padded** KPF `kpf_checkra1n_1k.bin` (88 064 B — padded to a 1 KiB multiple, *never* 16 KiB: pongoOS finishes a transfer on a *short* final OUT chunk, so full alignment kills the terminator and `modload` hangs on "short read"; see journal E60–E64) → `cmd modload` | `|KPF_OK|` |
 | 7 | SSH ramdisk boots | same script: ramdisk upload → `cmd ramdisk` → `xargs rootdev=md0 rd=md0 -v wdt=-1 trm_default=0` → `xfb` → `bootx` | `|RD_OK|` `|BOOTX_SENT|` |
-| 8 | Shell access | same script probes, or manually: `iproxy 2223 22` + `scripts/ssh_expect22.sh 'echo SHELL_OK'` (sftp pulls: `scripts/sftp_expect.sh`) | `TRY1: SHELL_OK` |
+| 8 | Shell access | same script probes, or manually: `iproxy 2223 22` + `tools/pipeline/ssh_expect22.sh 'echo SHELL_OK'` (sftp pulls: `tools/pipeline/sftp_expect.sh`) | `TRY1: SHELL_OK` |
 
 Day-to-day file surgery convention (Embedding/renaming on System volume):
 `cp` backup → `mv` → `sync` (rc=0) → clean `umount` (rc=0) → reboot —
@@ -58,9 +58,9 @@ Route comparison vs palera1n:
 
 ---
 
-## 2. Scripts (all in `scripts/`, no agents needed)
+## 2. Scripts (all in `tools/pipeline/`, no agents needed)
 
-Shared state: every script sources `scripts/lib.sh`, which owns
+Shared state: every script sources `tools/pipeline/lib.sh`, which owns
 `TR4MPASS_STATE_DIR` (default `~/.cache/tr4mpass`, override via env).
 `state_dir()` and `log_dir()` create-and-print; `require_env_var` and
 `require_file` fail fast with a clear message.
@@ -100,23 +100,23 @@ Shared state: every script sources `scripts/lib.sh`, which owns
 make
 
 # 1. Device in normal mode first (it boots iOS after unplug/replug):
-scripts/detect_ios.sh                 # waits, writes $(state_dir)/ios_*.txt
+tools/pipeline/detect_ios.sh                 # waits, writes $(state_dir)/ios_*.txt
 
 # 2. Put device in DFU, then pwn it:
 ./tr4mpass -v                          # E19 flow, ends with PWND:[checkm8]
 
 # 3. Pull the images for the detected build:
-scripts/fetch_images.sh
+tools/pipeline/fetch_images.sh
 source ~/.cache/tr4mpass/images/env.sh
 
 # 4. Phase 1 gate — does the USB-C transition survive?
-scripts/ramdisk_test_ibss.sh           # PASS => route confirmed
+tools/pipeline/ramdisk_test_ibss.sh           # PASS => route confirmed
 
 # 5. Staged runs (device back in DFU, re-pwn if needed):
-scripts/run_path_a.sh --stop-after 4   # pwn+verify+ramdisk+patches, no activation
-scripts/run_path_a.sh --stop-after 5   # + mobileactivationd replacement (needs TR4MPASS_PATCHED_MAD)
-scripts/run_path_a.sh --stop-after 7   # + activation record + deletescript
-scripts/run_path_a.sh                  # full [1/8]..[8/8]
+tools/pipeline/run_path_a.sh --stop-after 4   # pwn+verify+ramdisk+patches, no activation
+tools/pipeline/run_path_a.sh --stop-after 5   # + mobileactivationd replacement (needs TR4MPASS_PATCHED_MAD)
+tools/pipeline/run_path_a.sh --stop-after 7   # + activation record + deletescript
+tools/pipeline/run_path_a.sh                  # full [1/8]..[8/8]
 ```
 
 Logs land in `~/.cache/tr4mpass/logs/` (timestamped).

@@ -24,7 +24,7 @@
 
 ## E22 — Correct boot sequence = gaster's (dfu_boot)
 
-Tool `tools/dfu_boot.c` reproducing gaster `dfu_send_data` +
+Tool `tools/diagnostics/dfu_boot.c` reproducing gaster `dfu_send_data` +
 `dfu_set_state_wait_reset`: DNLOAD chunks 0x800 → 16-zero suffix →
 ZLP → GETSTATUS ×3 (states 6→7→8, observed **exactly**) →
 `irecv_reset`. The state walk succeeds (the DFU hook runs) but the
@@ -201,7 +201,7 @@ upload), not embedded in the blob.
 
 | ID | Type | Finding | Decision/impact | Next action |
 |---|---|---|---|---|
-| **E29** | **✅✅** | Erase ramdisk 018-18125-090.dmg (105,367,579 bytes) uploaded into `loader_xfer_recv_data` via `tools/pongo_upload`, then consumed by the `ramdisk` command (clean reply, no error) | step [4/8] ramdisk IN MEMORY — only bootx remains | bootx (iOS must start up with the ramdisk) |
+| **E29** | **✅✅** | Erase ramdisk 018-18125-090.dmg (105,367,579 bytes) uploaded into `loader_xfer_recv_data` via `tools/payloads/pongo_upload`, then consumed by the `ramdisk` command (clean reply, no error) | step [4/8] ramdisk IN MEMORY — only bootx remains | bootx (iOS must start up with the ramdisk) |
 
 Technical details (all verified live, device in shell 2.5.1 PID 0x4141):
 
@@ -227,7 +227,7 @@ Technical details (all verified live, device in shell 2.5.1 PID 0x4141):
    `loader_xfer_recv_count==0` (buffer already consumed or upload not completed),
    NOT a shell failure. Second call after consumption → expected message.
 
-Tools: `tools/pongo_upload` (upload|cmd|cmdq|query|drain|pad).
+Tools: `tools/payloads/pongo_upload` (upload|cmd|cmdq|query|drain|pad).
 Script: `scripts/pongo_load_ramdisk.sh` (deterministic cmdq).
 
 ## E30 — BOOTX WITH KPF: THE DEVICE BOOTS, NO PANIC
@@ -314,7 +314,7 @@ Key findings:
 
 | ID | Type | Finding | Decision/impact | Next action |
 |---|---|---|---|---|
-| **E32b** | **✅✅** | 2 pongoOS `usb bug send 4` panics (0x73656e642034) caused by the host client: (1) stdin writes (0x21/3) while a command was still running, (2) flow 0x21/4 wValue=0 "stall next stdin" + 5s timeout that CANCELS a half-accepted EP0 transfer -> desync of pongo's USB state machine | NEVER write stdin while a command is running; NEVER use 0x21/4 wValue=0; official flow = poll 0xA1/2 (async completion status, 1 byte, 0=idle) before each write + stdout via 0xA1/1; `run_cmd` = plain 0x21/3 (what pongoterm sends) | `tools/pongo_upload.c` rewritten: `cmd_status` (0xA1/2) + `cmdq <cmd> [expect]` (poll idle -> drain stdout -> 0x21/3 -> stream stdout until expect, rc 0/2) |
+| **E32b** | **✅✅** | 2 pongoOS `usb bug send 4` panics (0x73656e642034) caused by the host client: (1) stdin writes (0x21/3) while a command was still running, (2) flow 0x21/4 wValue=0 "stall next stdin" + 5s timeout that CANCELS a half-accepted EP0 transfer -> desync of pongo's USB state machine | NEVER write stdin while a command is running; NEVER use 0x21/4 wValue=0; official flow = poll 0xA1/2 (async completion status, 1 byte, 0=idle) before each write + stdout via 0xA1/1; `run_cmd` = plain 0x21/3 (what pongoterm sends) | `tools/payloads/pongo_upload.c` rewritten: `cmd_status` (0xA1/2) + `cmdq <cmd> [expect]` (poll idle -> drain stdout -> 0x21/3 -> stream stdout until expect, rc 0/2) |
 
 Key findings:
 

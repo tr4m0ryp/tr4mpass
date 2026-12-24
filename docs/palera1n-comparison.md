@@ -6,7 +6,7 @@
 > share the same entry point (checkm8) but pursue different objectives. It was
 > written after the validation of the checkm8 stage on Apple Silicon Macs over
 > direct USB-C → Lightning (see
-> [`apple-silicon-usbc/`](apple-silicon-usbc/README.md),
+> [`apple-silicon/`](apple-silicon/README.md),
 > experiment E19).
 
 ---
@@ -252,6 +252,6 @@ shortest.
 
 ## See also
 
-- [`apple-silicon-usbc/`](apple-silicon-usbc/README.md) — complete E0 → E20b log
+- [`apple-silicon/`](apple-silicon/README.md) — complete E0 → E20b log
 - [`README.md`](README.md) — tr4mpass user documentation
 - [palera1n](https://github.com/palera1n/palera1n) — upstream repository (`v3.0.0-beta.3` branch analyzed)

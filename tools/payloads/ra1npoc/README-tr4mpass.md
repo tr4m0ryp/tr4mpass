@@ -31,6 +31,6 @@ builds `pongoterm` (the pongo shell client, IOKit + PID 0x4141).
 ## Role in the tr4mpass pipeline
 
 Proven execution environment for step [4/8] on Apple Silicon USB-C
-(docs/apple-silicon-usbc/journal/pongoos-and-kpf.md, E24–E28): pwn → stage2 → pongoOS
+(docs/apple-silicon/journal/pongoos-and-kpf.md, E24–E28): pwn → stage2 → pongoOS
 shell, then drive ramdisk/KPF/bootx through the shell. Supersedes the
 iBSS/iBEC transition route for this machine.

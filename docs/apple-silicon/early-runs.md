@@ -315,7 +315,7 @@ only the interface from the start.
 | **E17** | **?** | request-by-request trace of the winning gaster (env `GASTER_TRACE`) | *pending: device to be put back into normal DFU* | E18 |
 | **E18** | **⚠️** | gaster-exact port (overwrite 0x02/0x03, no rebuild, inter-stage reset, 5 ms timeouts) | overwrite STALL **then callback EXECUTED** (device rebooted out of DFU at bus reset — never seen before); payload data phase never left (`-7`×6, wLenDone=0); blobs byte-exact upstream | E17: winning gaster trace |
 | **E19** | **✅** | P5=H1 + P3 port + gaster-exact orchestration (IOKit from stage 1, reset ×3 + final, IOKit verify) | **PWND:[checkm8]** — direct cable, no hub, no replug; attempt 3 `sent=0`/pad 1280 (artefacts) but correct STALLs everywhere; device left in pwned DFU | E20 |
-| **E20** | **?** | preparation of step [3/8]: `scripts/{ipsw_pull.py,detect_ios.sh,ramdisk_test_ibss.sh}` + discovery SRTG=BootROM (≠ iOS) | tools tested — **iBSS run pending** | DFU→recovery transition run |
+| **E20** | **?** | preparation of step [3/8]: `tools/pipeline/{ipsw_pull.py,detect_ios.sh,ramdisk_test_ibss.sh}` + discovery SRTG=BootROM (≠ iOS) | tools tested — **iBSS run pending** | DFU→recovery transition run |
 
 ## E20b — Analysis of palera1n v3.0.0-beta.3 (clone /tmp/palera1n-check)
 

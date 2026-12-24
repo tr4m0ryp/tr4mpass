@@ -1,7 +1,7 @@
 #!/bin/bash
 # boot_sshrd.sh -- canonical one-shot SSH-ramdisk boot through pongoOS.
 #
-# This is the E64+ recipe (see docs/apple-silicon-usbc/journal/ssh-ramdisk.md,
+# This is the E64+ recipe (see docs/apple-silicon/journal/ssh-ramdisk.md,
 # E60-E64 sections) as a runnable script, replacing the ad-hoc inline
 # chains used during E63-E68. KPF is ALWAYS uploaded, using the
 # pre-padded artifact:
@@ -39,11 +39,11 @@ source "$SELF_DIR/lib.sh"
 STATE="$(state_dir)"
 LOG_ROOT="$(log_dir)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-for F in "$STATE/tools/ra1npoc" "$STATE/tools/pongo_upload" \
+for F in "$STATE/tools/ra1npoc" "$STATE/tools/payloads/pongo_upload" \
          "$STATE/images/kpf_checkra1n_1k.bin" "$STATE/images/ramdisk_ssh_raw.hfs"; do
     require_file "boot chain prerequisite" "$F"
 done
-U="$STATE/tools/pongo_upload"
+U="$STATE/tools/payloads/pongo_upload"
 KPF="$STATE/images/kpf_checkra1n_1k.bin"
 RD="$STATE/images/ramdisk_ssh_raw.hfs"
 TRIES="${1:-4}"
