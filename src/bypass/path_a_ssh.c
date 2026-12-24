@@ -19,7 +19,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
-#define LOG_TAG " [path_a_ssh]"
+#define LOG_TAG "[path_a_ssh]"
 
 #define MAD_REMOTE_PATH   "/mnt1/usr/libexec/mobileactivationd"
 #define MAD_BACKUP_CMD    "cp " MAD_REMOTE_PATH " " MAD_REMOTE_PATH ".bak"
