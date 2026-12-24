@@ -323,6 +323,11 @@ int usb_dfu_send(libusb_device_handle *handle, const void *data, size_t len)
             usb_print_error(ret);
             return -1;
         }
+        if (ret == 0) {
+            /* Zero-byte transfer: sent would never advance and the loop would spin forever. */
+            log_error("DFU DNLOAD transferred 0 bytes at offset %zu", sent);
+            return -1;
+        }
 
         sent += (size_t)ret;
         log_debug("DFU DNLOAD block %u: sent %zu / %zu bytes", (unsigned)block_num, sent, len);
