@@ -5,8 +5,8 @@
  * that need the HTTP transport layer (resp_buf + session_http_post).
  */
 
-#ifndef SESSION_INTERNAL_H
-#define SESSION_INTERNAL_H
+#ifndef TR4MPASS_SESSION_INTERNAL_H
+#define TR4MPASS_SESSION_INTERNAL_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -29,4 +29,4 @@ int session_http_post(const char *url,
                       const char *content_type,
                       struct resp_buf *out);
 
-#endif /* SESSION_INTERNAL_H */
+#endif /* TR4MPASS_SESSION_INTERNAL_H */

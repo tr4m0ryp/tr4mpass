@@ -185,9 +185,9 @@ int usb_dfu_find(libusb_device_handle **handle, uint8_t *iserial_out)
 
             if (getenv("WSL_DISTRO_NAME")) {
                 system("powershell.exe -NoProfile -NonInteractive -Command "
-                       "'try { usbipd detach --hardware-id 05ac:1227 2>$null } catch {}; "
+                       "'try { usbipd detach --hardware-id " DFU_USB_VIDPID_STR " 2>$null } catch {}; "
                        "Start-Sleep -Milliseconds 2000; "
-                       "try { usbipd attach --hardware-id 05ac:1227 --wsl 2>$null } catch {}' "
+                       "try { usbipd attach --hardware-id " DFU_USB_VIDPID_STR " --wsl 2>$null } catch {}' "
                        ">/dev/null 2>&1");
                 sleep(3); /* wait for re-enumeration */
             }

@@ -1,5 +1,5 @@
-#ifndef USB_DFU_H
-#define USB_DFU_H
+#ifndef TR4MPASS_USB_DFU_H
+#define TR4MPASS_USB_DFU_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -19,6 +19,9 @@
 
 /* Default USB timeout in milliseconds */
 #define DFU_USB_TIMEOUT 5000
+
+/* VID:PID string for shell commands (lsusb, usbipd) */
+#define DFU_USB_VIDPID_STR "05ac:1227"
 
 /* Maximum serial string length from DFU descriptor */
 #define DFU_SERIAL_MAX  256
@@ -98,4 +101,4 @@ void usb_dfu_close(libusb_device_handle *handle);
 const char *usb_dfu_pre_claim_serial(void);
 uint8_t usb_dfu_pre_claim_iserial_idx(void);
 
-#endif /* USB_DFU_H */
+#endif /* TR4MPASS_USB_DFU_H */

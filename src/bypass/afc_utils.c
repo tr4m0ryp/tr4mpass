@@ -12,7 +12,7 @@
 #include "bypass/afc_utils.h"
 #include "util/log.h"
 
-#define LOG_TAG " [afc]"
+#define LOG_TAG "[afc]"
 
 /*
  * afc_err_str -- Convert an afc_error_t code to a human-readable string.

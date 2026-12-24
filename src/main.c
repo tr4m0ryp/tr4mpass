@@ -128,7 +128,7 @@ static void print_module_diagnostics(const device_info_t *dev)
                   dev->chip_name[0] ? dev->chip_name : "unknown chip");
     } else if (dev->cpid == 0) {
         log_error("[device] CPID is 0x0000 -- serial descriptor unreadable. "
-                  "Try: --cpid 0x<CPID> (find CPID with: lsusb -v -d 05ac:1227)");
+                  "Try: --cpid 0x<CPID> (find CPID with: lsusb -v -d " DFU_USB_VIDPID_STR ")");
     } else if (dev->chip_name[0] == '\0' ||
                strcmp(dev->chip_name, "Unknown") == 0) {
         log_error("[device] CPID 0x%04X not in chip database. "
