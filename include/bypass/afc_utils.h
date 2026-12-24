@@ -6,8 +6,8 @@
  * AFC root maps to /var/mobile/Media/ on the device.
  */
 
-#ifndef AFC_UTILS_H
-#define AFC_UTILS_H
+#ifndef TR4MPASS_AFC_UTILS_H
+#define TR4MPASS_AFC_UTILS_H
 
 #include <stdint.h>
 #include <libimobiledevice/libimobiledevice.h>
@@ -70,4 +70,4 @@ int afc_file_exists(afc_client_t client, const char *path);
  */
 int afc_remove_file(afc_client_t client, const char *path);
 
-#endif /* AFC_UTILS_H */
+#endif /* TR4MPASS_AFC_UTILS_H */

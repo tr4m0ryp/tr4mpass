@@ -6,8 +6,8 @@
  * Modules are registered at startup and selected based on device properties.
  */
 
-#ifndef BYPASS_H
-#define BYPASS_H
+#ifndef TR4MPASS_BYPASS_H
+#define TR4MPASS_BYPASS_H
 
 #include "device/device.h"
 
@@ -60,4 +60,4 @@ void bypass_list(void);
  */
 int bypass_count(void);
 
-#endif /* BYPASS_H */
+#endif /* TR4MPASS_BYPASS_H */

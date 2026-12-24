@@ -1,5 +1,5 @@
-#ifndef USB_HELPERS_H
-#define USB_HELPERS_H
+#ifndef TR4MPASS_USB_HELPERS_H
+#define TR4MPASS_USB_HELPERS_H
 
 #include <stdint.h>
 #include <libusb.h>
@@ -34,4 +34,4 @@ int usb_ctrl_transfer_no_data(libusb_device_handle *dev,
  */
 void usb_print_error(int libusb_error);
 
-#endif /* USB_HELPERS_H */
+#endif /* TR4MPASS_USB_HELPERS_H */

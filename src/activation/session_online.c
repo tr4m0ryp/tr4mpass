@@ -7,19 +7,20 @@
 #include "compat/plist_compat.h"
 
 #include "activation/session.h"
+#include "activation/session_internal.h"
 #include "device/device.h"
 #include "util/log.h"
 
-#define DRM_HANDSHAKE_URL    "https://albert.apple.com/deviceservices/drmHandshake"
-#define DEVICE_ACTIV_URL     "https://albert.apple.com/deviceservices/deviceActivation"
+#define LOG_TAG "[session_online]"
+
 #define ACTIVATION_UA        "iOS Device Activator (MobileActivation-592.103.2)"
 #define HTTP_TIMEOUT_SECS    30L
 
-struct resp_buf {
-    uint8_t *data;
-    size_t   len;
-};
+/* Buffer sizes for HTTP transport */
+#define HTTP_HEADER_BUF_SIZE  256   /* Content-Type header buffer */
+#define HTTP_ERROR_BODY_MAX   512   /* truncation limit for error body logs */
 
+/** CURL write callback: appends received data to a resp_buf. */
 static size_t write_cb(void *ptr, size_t size, size_t nmemb, void *ud)
 {
     struct resp_buf *b = ud;
@@ -33,16 +34,21 @@ static size_t write_cb(void *ptr, size_t size, size_t nmemb, void *ud)
     return add;
 }
 
-static int http_post(const char *url,
-                     const char *body, size_t body_len,
-                     const char *content_type,
-                     struct resp_buf *out)
+/**
+ * session_http_post -- POST body to url with given content_type.
+ * Writes the full HTTP response body into *out (caller owns out->data).
+ * Returns 0 on HTTP 200, -1 on any curl or HTTP error.
+ */
+int session_http_post(const char *url,
+                      const char *body, size_t body_len,
+                      const char *content_type,
+                      struct resp_buf *out)
 {
     CURL *curl = curl_easy_init();
     if (!curl) return -1;
 
     struct curl_slist *headers = NULL;
-    char ct[256];
+    char ct[HTTP_HEADER_BUF_SIZE];
     snprintf(ct, sizeof(ct), "Content-Type: %s", content_type);
     headers = curl_slist_append(headers, ct);
     headers = curl_slist_append(headers, "Accept: application/xml");
@@ -66,14 +72,19 @@ static int http_post(const char *url,
     curl_easy_cleanup(curl);
 
     if (rc != CURLE_OK) {
-        log_error("[session_online] curl error: %s", curl_easy_strerror(rc));
+        log_error(LOG_TAG " Network request to activation server failed: %s. "
+                  "Check internet connection. Note: connecting to Apple "
+                  "servers may trigger re-lock on bypassed devices.",
+                  curl_easy_strerror(rc));
         return -1;
     }
     if (http_code != 200) {
-        log_error("[session_online] HTTP %ld from %s", http_code, url);
+        log_error(LOG_TAG " HTTP %ld from %s", http_code, url);
         if (out->data && out->len > 0)
-            log_debug("[session_online] Error body: %.*s",
-                      (int)(out->len < 512 ? out->len : 512), out->data);
+            log_debug(LOG_TAG " Error body: %.*s",
+                      (int)(out->len < HTTP_ERROR_BODY_MAX
+                            ? out->len : HTTP_ERROR_BODY_MAX),
+                      out->data);
         return -1;
     }
     return 0;
