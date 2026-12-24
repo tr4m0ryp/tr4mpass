@@ -184,3 +184,7 @@ test-mocks: $(MOCK_TARGET)
 
 $(MOCK_TARGET): $(MOCK_ALL_SRCS)
 	$(CC) $(MOCK_CFLAGS) -o $@ $^ $(MOCK_LDFLAGS)
+
+# Auto-generated header dependencies (from -MMD -MP in CFLAGS).
+# -include so a missing .d (fresh checkout, before first build) is not an error.
+-include $(SRCS:.c=.d)
