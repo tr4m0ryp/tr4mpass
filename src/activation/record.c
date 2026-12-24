@@ -94,7 +94,7 @@ empty:
  */
 static plist_t build_account_token(const device_info_t *dev)
 {
-    char token_buf[2048];
+    char token_buf[ACCOUNT_TOKEN_BUF_SIZE];
     int len;
 
     len = snprintf(token_buf, sizeof(token_buf),
