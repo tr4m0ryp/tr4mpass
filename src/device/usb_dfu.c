@@ -212,6 +212,93 @@ int usb_dfu_find(libusb_device_handle **handle, uint8_t *iserial_out)
 const char *usb_dfu_pre_claim_serial(void)    { return g_pre_claim_serial; }
 uint8_t usb_dfu_pre_claim_iserial_idx(void)   { return g_pre_claim_iserial_idx; }
 
+int usb_dfu_reopen(libusb_device_handle **handle, uint8_t *iserial_out)
+{
+    int attempt;
+
+    if (!handle)
+        return -1;
+    *handle = NULL;
+    if (iserial_out)
+        *iserial_out = 0;
+
+    if (!g_ctx)
+        return -1;
+
+    for (attempt = 0; attempt < 20; attempt++) {
+        libusb_device **devs = NULL;
+        ssize_t count, i;
+
+        if (attempt > 0)
+            usleep(attempt < 4 ? 50000 : 250000);
+
+        count = libusb_get_device_list(g_ctx, &devs);
+        if (count < 0)
+            continue;
+
+        for (i = 0; i < count; i++) {
+            struct libusb_device_descriptor desc;
+            if (libusb_get_device_descriptor(devs[i], &desc) != LIBUSB_SUCCESS)
+                continue;
+            if (desc.idVendor == APPLE_VID && desc.idProduct == DFU_PID) {
+                if (libusb_open(devs[i], handle) != LIBUSB_SUCCESS) {
+                    *handle = NULL;
+                    continue;
+                }
+                if (iserial_out)
+                    *iserial_out = desc.iSerialNumber;
+                log_info("DFU device reopened (bus %d, addr %d, iSerial=%u, try %d)",
+                         libusb_get_bus_number(devs[i]),
+                         libusb_get_device_address(devs[i]),
+                         (unsigned)desc.iSerialNumber, attempt + 1);
+                libusb_free_device_list(devs, 1);
+                /*
+                 * Do NOT claim the interface.  libusb_claim_interface
+                 * sends SET_INTERFACE which resets the DFU state machine
+                 * and destroys staged data.  All DFU traffic is
+                 * control transfers on EP0 -- no claim needed.
+                 */
+                return 0;
+            }
+        }
+        libusb_free_device_list(devs, 1);
+    }
+    return -1;
+}
+
+/*
+ * read_string_descriptor_utf16_ascii -- Read a USB string descriptor
+ * directly via UTF-16LE with a fixed langid, convert to ASCII.
+ * Used as the primary path because libusb_get_string_descriptor_ascii
+ * times out fetching language IDs on some stacks (usbipd, Apple Silicon).
+ */
+static int read_string_descriptor_utf16_ascii(libusb_device_handle *handle,
+                                              uint8_t index,
+                                              unsigned char *buf, size_t buf_len)
+{
+    unsigned char raw[DFU_SERIAL_MAX * 2];
+    int ret, raw_len, out = 0, i;
+    if (!handle || !buf || buf_len < 2 || index == 0)
+        return LIBUSB_ERROR_INVALID_PARAM;
+    ret = libusb_get_string_descriptor(handle, index, 0x0409,
+                                       raw, (int)sizeof(raw));
+    if (ret < 0) return ret;
+    raw_len = ret;
+    if (raw_len < 2 || raw[1] != LIBUSB_DT_STRING)
+        return LIBUSB_ERROR_IO;
+    for (i = 2; i + 1 < raw_len && out < (int)buf_len - 1; i += 2) {
+        unsigned char lo = raw[i], hi = raw[i + 1];
+        if (hi == 0 && lo >= 0x20 && lo <= 0x7E)
+            buf[out++] = lo;
+        else if (hi == 0 && (lo == '\r' || lo == '\n' || lo == '\t'))
+            buf[out++] = lo;
+        else
+            buf[out++] = '?';
+    }
+    buf[out] = '\0';
+    return out;
+}
+
 int usb_dfu_send(libusb_device_handle *handle, const void *data, size_t len)
 {
     size_t sent = 0;
