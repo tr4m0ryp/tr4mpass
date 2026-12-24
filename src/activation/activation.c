@@ -255,8 +255,6 @@ int activation_submit_record_with_session(device_info_t *dev,
     return 0;
 }
 
-/* --- State management --- */
-
 int activation_deactivate(device_info_t *dev)
 {
     mobileactivation_client_t ma = NULL;
