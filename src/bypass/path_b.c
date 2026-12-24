@@ -218,17 +218,24 @@ static int path_b_execute(device_info_t *dev)
     if (rc != 0)
         return -1;
 
-    /* Step 4: signal detection (lockdownd now available) */
+    /* Step 4: jailbreak check (needs dev->handle from normal mode) */
+    rc = step_check_jailbreak(dev);
+    if (rc != 0) {
+        log_error("[path_b] === Path B aborted: device not jailbroken ===");
+        return -1;
+    }
+
+    /* Step 5: signal detection (lockdownd now available) */
     rc = step_detect_signal(dev);
     if (rc != 0)
         return -1;
 
-    /* Steps 5-7: session handshake */
+    /* Steps 6-8: session handshake */
     rc = step_session_handshake(dev, &response, &info);
     if (rc != 0)
         return -1;
 
-    /* Step 8: build record + activate */
+    /* Step 9: build record + activate */
     rc = step_activate(dev, response);
     if (rc != 0) {
         plist_free(response);
