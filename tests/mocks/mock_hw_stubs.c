@@ -195,8 +195,8 @@ int iokit_usb_ctrl_transfer(uint8_t bmrt, uint8_t breq,
 
 int iokit_usb_abort_pipe_zero(void)  { return 0; }
 
-int iokit_usb_read_serial(char *buf, size_t len)
-{ if (buf && len > 0) buf[0] = '\0'; return 0; }
+int iokit_usb_read_serial(uint8_t iserial_idx, char *buf, size_t len)
+{ (void)iserial_idx; if (buf && len > 0) buf[0] = '\0'; return 0; }
 
 int iokit_usb_reset_device(void)   { return 0; }
 int iokit_usb_reenumerate(void)    { return 0; }
