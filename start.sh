@@ -3,8 +3,8 @@
 # Cross-platform OS detection, dependency installation, device
 # detection, DFU guidance, and bypass execution.
 #
-# The helper routines live in start-helpers.sh so this driver stays
-# under the project's 300-line-per-file limit.
+# Helper routines live in helpers/ (os_detect, deps, device, dfu_guide,
+# usbipd) so this driver stays under the 300-line-per-file limit.
 
 set -euo pipefail
 

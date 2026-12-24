@@ -162,7 +162,7 @@ int session_device_activation_online(device_info_t *dev,
 
     plist_to_xml(activation_info, &xml, &xml_len);
     if (!xml || xml_len == 0) {
-        log_error("[session_online] Failed to serialize activation_info");
+        log_error(LOG_TAG " Failed to serialize activation_info");
         return -1;
     }
 
@@ -173,7 +173,7 @@ int session_device_activation_online(device_info_t *dev,
     free(xml);
 
     if (!encoded) {
-        log_error("[session_online] URL-encode of activation_info failed");
+        log_error(LOG_TAG " URL-encode of activation_info failed");
         return -1;
     }
 
@@ -183,9 +183,9 @@ int session_device_activation_online(device_info_t *dev,
     snprintf(body, body_len + 1, "activation-info=%s", encoded);
     curl_free(encoded);
 
-    log_info("[session_online] POST %zu bytes -> deviceActivation...", body_len);
+    log_info(LOG_TAG " POST %zu bytes -> deviceActivation...", body_len);
 
-    if (http_post(DEVICE_ACTIV_URL, body, body_len,
+    if (session_http_post(DEVICE_ACTIV_URL, body, body_len,
                   "application/x-www-form-urlencoded", &resp) != 0) {
         free(body);
         free(resp.data);
