@@ -31,23 +31,6 @@
 
 #define LOG_TAG "[session]"
 
-/* --- Protocol constants (from go-ios) --- */
-
-/*
- * Apple activation server endpoints (online mode only, documented here
- * for reference -- this tool does NOT contact these servers).
- */
-#define APPLE_DRM_HANDSHAKE_URL \
-    "https://albert.apple.com/deviceservices/drmHandshake"
-#define APPLE_DEVICE_ACTIVATION_URL \
-    "https://albert.apple.com/deviceservices/deviceActivation"
-
-/* HTTP headers used by the online protocol */
-#define ACTIVATION_USER_AGENT \
-    "iOS Device Activator (MobileActivation-592.103.2)"
-#define CONTENT_TYPE_APPLE_PLIST  "application/x-apple-plist"
-#define CONTENT_TYPE_URL_ENCODED  "application/x-www-form-urlencoded"
-
 /* Stage 3 option: how many times to retry baseband activation check */
 #define BASEBAND_WAIT_COUNT  90
 
