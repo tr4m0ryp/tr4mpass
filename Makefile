@@ -6,7 +6,11 @@ LDFLAGS  =
 PKG_LIBS = libimobiledevice-1.0 libirecovery-1.0 libusb-1.0 \
            libplist-2.0 openssl libcurl libssh2
 
-CFLAGS  += $(shell pkg-config --cflags $(PKG_LIBS) 2>/dev/null) -I$(shell pkg-config --variable=includedir libusb-1.0 2>/dev/null)
+CFLAGS  += $(shell pkg-config --cflags $(PKG_LIBS) 2>/dev/null)
+_LIBUSB_INC := $(shell pkg-config --variable=includedir libusb-1.0 2>/dev/null)
+ifneq ($(_LIBUSB_INC),)
+    CFLAGS += -I$(_LIBUSB_INC)
+endif
 LDFLAGS += $(shell pkg-config --libs   $(PKG_LIBS) 2>/dev/null)
 
 # macOS: IOKit + CoreFoundation for direct DeviceRequestTO in checkm8 stage 4
