@@ -331,62 +331,15 @@ int main(int argc, char *argv[])
     }
 
     if (opts.probe_albert) {
-        plist_t session_info = NULL;
-        int prc = -1;
-
-        if (!dev.handle) {
-            log_error("--probe-albert requires device in normal mode with lockdownd");
-            cleanup(&dev);
-            return 1;
-        }
-
-        log_info("=== Albert probe: IngestBody dump + drmHandshake only ===");
-
-        if (session_get_info(&dev, &session_info) == 0)
-            prc = session_probe_albert(&dev, session_info);
-
-        if (session_info) plist_free(session_info);
+        int prc = subcmd_probe_albert(&dev);
         cleanup(&dev);
-        return (prc == 0) ? 0 : 1;
+        return prc;
     }
 
     if (opts.activate_only) {
-        plist_t session_info  = NULL;
-        plist_t hs_response   = NULL;
-        plist_t activ_info    = NULL;
-        plist_t activ_record  = NULL;
-        int arc = -1;
-
-        if (!dev.handle) {
-            log_error("--activate-only requires device in normal mode with lockdownd");
-            cleanup(&dev);
-            return 1;
-        }
-
-        log_info("=== Online activation via Albert server ===");
-
-        if (session_get_info(&dev, &session_info) != 0)                          goto ao_done;
-        if (session_drm_handshake_online(&dev, session_info, &hs_response) != 0) goto ao_done;
-        if (session_create_activation_info(&dev, hs_response, &activ_info) != 0) goto ao_done;
-        if (session_device_activation_online(&dev, activ_info, &activ_record) != 0) goto ao_done;
-        if (session_activate(&dev, activ_record, hs_response) != 0)              goto ao_done;
-
-        arc = activation_is_activated(&dev);
-        if (arc == 1) {
-            printf("\n[+] Device activated successfully.\n");
-            arc = 0;
-        } else {
-            printf("\n[-] Activation step completed but device not yet activated.\n");
-            arc = 1;
-        }
-
-ao_done:
-        if (session_info) plist_free(session_info);
-        if (hs_response)  plist_free(hs_response);
-        if (activ_info)   plist_free(activ_info);
-        if (activ_record) plist_free(activ_record);
+        int arc = subcmd_activate_only(&dev);
         cleanup(&dev);
-        return arc < 0 ? 1 : arc;
+        return arc;
     }
 
     register_modules();
