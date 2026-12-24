@@ -140,10 +140,10 @@ int usb_dfu_find(libusb_device_handle **handle, uint8_t *iserial_out)
                 int n = 0;
                 int attempt;
                 for (attempt = 0; attempt < USB_PRE_CLAIM_READ_RETRIES; attempt++) {
-                    n = libusb_get_string_descriptor_ascii(
+                    n = read_string_descriptor_utf16_ascii(
                             *handle, desc.iSerialNumber,
                             (unsigned char *)g_pre_claim_serial,
-                            (int)sizeof(g_pre_claim_serial) - 1);
+                            sizeof(g_pre_claim_serial));
                     if (n > 0)
                         break;
                     if (attempt < USB_PRE_CLAIM_READ_RETRIES - 1)
