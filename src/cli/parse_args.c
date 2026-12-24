@@ -32,7 +32,7 @@ static void print_usage(const char *prog)
            "      --cpid <hex>       Override CPID (e.g. --cpid 0x8960)\n"
            "      --ecid <hex>       Override ECID (e.g. --ecid 0x1F70CB1331C)\n"
            "  -h, --help             Show this help message\n\n",
-           prog);
+           prog, prog);
     cli_flags_print_help();
 }
 
