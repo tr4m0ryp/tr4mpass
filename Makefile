@@ -1,5 +1,5 @@
 CC       = cc
-CFLAGS   = -Wall -Wextra -std=c99 -D_GNU_SOURCE -O2
+CFLAGS   = -Wall -Wextra -std=c99 -D_GNU_SOURCE -O2 -MMD -MP
 LDFLAGS  =
 
 # Library discovery via pkg-config (warn but do not fail if missing)
