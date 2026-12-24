@@ -15,9 +15,7 @@
 
 #define LOG_TAG "[activation]"
 
-/* strlen("(plist) ") + safety margin for plist-to-string fallback.
- * The snprintf writes "(plist) " (8 chars) then the XML body, capped at
- * buf_len minus this prefix so the XML portion is not silently truncated. */
+/* strlen("(plist) ") + safety margin for the plist-to-string fallback */
 #define PLIST_PREFIX_LEN 10
 
 /* --- Internal helpers --- */
