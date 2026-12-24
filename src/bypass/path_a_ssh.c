@@ -207,7 +207,9 @@ path_a_replace_mobileactivationd(device_info_t *dev)
 
     log_info(LOG_TAG " SCP upload '%s' -> '%s'", patched, MAD_REMOTE_PATH);
     if (ssh_scp_upload(sess, patched, MAD_REMOTE_PATH, 0755) != 0) {
-        log_error(LOG_TAG " SCP upload of patched mad failed");
+        log_error(LOG_TAG " SCP upload of patched mad failed. Check: "
+                  "SSH still connected, device not disconnected, "
+                  "firewall not blocking, enough disk space on device.");
         goto done;
     }
 
