@@ -14,9 +14,11 @@
 #include "bypass/path_b.h"
 #include "util/log.h"
 #include "util/env_config.h"
+#include "util/errors.h"
 #include "cli/cli_flags.h"
 #include "cli/parse_args.h"
 #include "cli/subcommands.h"
+#include "cli/doctor.h"
 
 static void print_banner(void)
 {
