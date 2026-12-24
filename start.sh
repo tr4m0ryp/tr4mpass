@@ -163,7 +163,7 @@ main() {
     local has_cpid=0
     local has_ecid=0
     local arg
-    for arg in "${run_args[@]}"; do
+    for arg in ${run_args[@]+"${run_args[@]}"}; do
         case "$arg" in
             --cpid|--cpid=*) has_cpid=1 ;;
             --ecid|--ecid=*) has_ecid=1 ;;
