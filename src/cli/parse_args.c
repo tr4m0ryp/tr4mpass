@@ -27,7 +27,7 @@ static void print_usage(const char *prog)
            "      --activate-only    Online activation via Albert (normal mode)\n"
            "      --probe-albert     Dump IngestBody fields + drmHandshake only\n"
            "  -a, --force-path-a     Force Path A (checkm8, A5-A11)\n"
-           "  -b, --force-path-b     Force Path B (identity, A12+)\n"
+           "  -b, --force-path-b     Force Path B (A12+ session activation, iOS 12-26.1)\n"
            "      --cpid <hex>       Override CPID (e.g. --cpid 0x8960)\n"
            "      --ecid <hex>       Override ECID (e.g. --ecid 0x1F70CB1331C)\n"
            "  -h, --help             Show this help message\n\n",
