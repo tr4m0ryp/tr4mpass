@@ -307,7 +307,7 @@ C99, 21 source files, 20 headers. Every file under 300 lines. The Makefile auto-
 | iPad Pro (1st gen) | A9X | A (checkm8) |
 | iPad (5th-7th gen) | A9-A10 | A (checkm8) |
 | iPad Pro (2nd gen) | A10X | A (checkm8) |
-| iPad Pro (3rd/4th gen) | A12/A12Z | B (session) |
+| iPad Pro (3rd/4th gen) | A12/A12Z | B (session) / C (usbliter8) |
 | iPad Air (4th/5th gen) | A14/M1 | B (session) |
 | iPad Pro (5th/6th gen) | M1/M2 | B (session) |
 
