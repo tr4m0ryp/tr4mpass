@@ -30,7 +30,7 @@
 
 /* --- Internal: base64 decode -------------------------------------- */
 
-/* RFC 4648 base64 alphabet index. 0xFF for ignored/invalid. */
+/* RFC 4648 base64 alphabet index. 0 for ignored/invalid entries. */
 static const unsigned char b64_table[256] = {
     ['A']= 0,['B']= 1,['C']= 2,['D']= 3,['E']= 4,['F']= 5,['G']= 6,['H']= 7,
     ['I']= 8,['J']= 9,['K']=10,['L']=11,['M']=12,['N']=13,['O']=14,['P']=15,
