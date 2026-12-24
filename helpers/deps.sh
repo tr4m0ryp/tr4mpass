@@ -28,7 +28,10 @@ check_missing_deps() {
 # Exits: 1 if Homebrew is not installed
 install_deps_macos() {
     if ! command -v brew >/dev/null 2>&1; then
-        msg_err "Homebrew is not installed. Install: /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
+        msg_err "Homebrew (a tool that installs software on Mac) is not installed."
+        msg_info "To install it, open Terminal and paste this command:"
+        msg_info "  /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
+        msg_info "Then run this tool again."
         exit 1
     fi
 
@@ -127,7 +130,7 @@ install_deps() {
     fi
 
     if ! command -v pkg-config >/dev/null 2>&1; then
-        msg_warn "pkg-config not found, installing it first..."
+        msg_warn "Some build tools are missing. Installing them now..."
         case "$DETECTED_OS" in
             macos) brew install pkg-config ;;
             linux|wsl)
@@ -150,7 +153,7 @@ install_deps() {
         return 0
     fi
 
-    msg_warn "Missing: ${MISSING_DEPS[*]}"
+    msg_warn "Some required software is missing. Installing it now..."
 
     case "$DETECTED_OS" in
         macos)
@@ -171,20 +174,21 @@ install_deps() {
 
     check_missing_deps
     if [ ${#MISSING_DEPS[@]} -gt 0 ]; then
-        msg_err "Still missing after install: ${MISSING_DEPS[*]}"
-        msg_info "Manual install per library (Debian/Ubuntu shown; adapt for your distro):"
+        msg_err "Some required software could not be installed automatically."
+        msg_info "You can try installing them yourself. Copy and paste each line below:"
         for dep in "${MISSING_DEPS[@]}"; do
             case "$dep" in
-                libusb-1.0)             msg_info "  libusb: sudo apt install libusb-1.0-0-dev" ;;
-                libplist-2.0)           msg_info "  libplist: sudo apt install libplist-dev" ;;
-                libimobiledevice-1.0)   msg_info "  libimobiledevice: sudo apt install libimobiledevice-dev" ;;
-                libirecovery-1.0)       msg_info "  libirecovery: sudo apt install libirecovery-1.0-dev (may need PPA: sudo add-apt-repository ppa:nickvision-team/ppa)" ;;
-                libssh2)                msg_info "  libssh2: sudo apt install libssh2-1-dev (required for Phase 2C SSH delivery)" ;;
-                libcurl)                msg_info "  libcurl: sudo apt install libcurl4-openssl-dev (required for Albert activation calls)" ;;
-                openssl)                msg_info "  openssl: sudo apt install libssl-dev" ;;
-                *)                      msg_info "  $dep: check your distro's package search" ;;
+                libusb-1.0)             msg_info "  USB software:        sudo apt install libusb-1.0-0-dev" ;;
+                libplist-2.0)           msg_info "  Apple file support:  sudo apt install libplist-dev" ;;
+                libimobiledevice-1.0)   msg_info "  iPhone connection:   sudo apt install libimobiledevice-dev" ;;
+                libirecovery-1.0)       msg_info "  Recovery mode tools: sudo apt install libirecovery-1.0-dev" ;;
+                libssh2)                msg_info "  Secure connection:   sudo apt install libssh2-1-dev" ;;
+                libcurl)                msg_info "  Network downloads:   sudo apt install libcurl4-openssl-dev" ;;
+                openssl)                msg_info "  Encryption support:  sudo apt install libssl-dev" ;;
+                *)                      msg_info "  $dep: search your system's package manager for this name" ;;
             esac
         done
+        msg_info "If you are not on Ubuntu/Debian, search your system's app store for these names."
         exit 1
     fi
 
@@ -205,27 +209,33 @@ build_project() {
     fi
 
     if [ -d "$BINARY" ]; then
-        msg_err "Expected binary at $BINARY but found a directory. Fix: rm -rf '$BINARY' && make clean && make"
+        msg_err "Something went wrong with a previous build attempt."
+        msg_info "To fix this, run these commands:"
+        msg_info "  Step 1: rm -rf '$BINARY'"
+        msg_info "  Step 2: make clean && make"
         exit 1
     fi
 
     msg_info "Building tr4mpass..."
     if ! (cd "$SCRIPT_DIR" && make clean && make); then
-        msg_err "Build failed. Common causes and fixes:"
-        msg_info "  'libusb.h not found' -> sudo apt install libusb-1.0-0-dev (Debian/Ubuntu) or brew install libusb (macOS)"
-        msg_info "  'library not found for -lssh2' -> sudo apt install libssh2-1-dev (Debian) or brew install libssh2 (macOS)"
-        msg_info "  'plist/plist.h not found' -> sudo apt install libplist-dev (Debian) or brew install libplist (macOS)"
-        msg_info "  macOS arm64 linker errors -> ensure /opt/homebrew/lib is in LIBRARY_PATH"
+        msg_err "The build did not complete. Some required software may be missing."
+        msg_info "Try installing these, then run the tool again:"
+        msg_info "  On Ubuntu/Debian:"
+        msg_info "    sudo apt install libusb-1.0-0-dev libssh2-1-dev libplist-dev"
+        msg_info "  On macOS:"
+        msg_info "    brew install libusb libssh2 libplist"
         exit 1
     fi
 
     if [ ! -f "$BINARY" ]; then
-        msg_err "Build completed but binary not found at $BINARY."
+        msg_err "The build seemed to finish, but the program file was not created."
+        msg_info "Try running 'make clean && make' and check for error messages."
         exit 1
     fi
 
     if [ ! -x "$BINARY" ]; then
-        msg_err "Binary exists but is not executable. Run: chmod +x $BINARY"
+        msg_err "The program was built but cannot be run yet."
+        msg_info "To fix this, type: chmod +x $BINARY"
         exit 1
     fi
 

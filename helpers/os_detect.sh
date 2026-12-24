@@ -56,15 +56,24 @@ detect_os() {
             fi
             ;;
         MINGW*|MSYS*|CYGWIN*)
-            msg_err "Native Windows is not supported. Use Windows Subsystem for Linux (WSL). Install: wsl --install"
+            msg_err "This tool does not run on Windows directly."
+            msg_info "To use it on Windows, you need WSL (Windows Subsystem for Linux)."
+            msg_info "  Step 1: Open PowerShell as Administrator"
+            msg_info "  Step 2: Type: wsl --install"
+            msg_info "  Step 3: Restart your computer, then try again from inside WSL"
             exit 1
             ;;
         *)
             if [ -n "${MSYSTEM:-}" ]; then
-                msg_err "Native Windows (MSYS2/Git Bash) is not supported. Use WSL. Install: wsl --install"
+                msg_err "This tool does not run in Git Bash or MSYS2."
+                msg_info "To use it on Windows, you need WSL (Windows Subsystem for Linux)."
+                msg_info "  Step 1: Open PowerShell as Administrator"
+                msg_info "  Step 2: Type: wsl --install"
+                msg_info "  Step 3: Restart your computer, then try again from inside WSL"
                 exit 1
             fi
-            msg_err "Unsupported platform: $kernel. This tool requires macOS or Linux."
+            msg_err "Your system ($kernel) is not supported."
+            msg_info "This tool only works on macOS or Linux."
             exit 1
             ;;
     esac
@@ -85,7 +94,10 @@ detect_linux_pm() {
     elif command -v apk >/dev/null 2>&1; then
         LINUX_PM="apk"
     else
-        msg_err "No supported package manager found (need apt, dnf, pacman, zypper, or apk)."
+        msg_err "Could not find a way to install software on your system automatically."
+        msg_info "You may need to install the required libraries yourself."
+        msg_info "Search your system's app store or package manager for:"
+        msg_info "  libusb, libimobiledevice, libirecovery"
         exit 1
     fi
 }

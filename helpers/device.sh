@@ -61,20 +61,29 @@ check_normal() {
 # the device from the Windows host.  After entering DFU the device
 # re-enumerates, so usbipd attach must be re-run.
 check_wsl_usb_passthrough() {
-    msg_warn "WSL detected but no Apple DFU device in lsusb. You need usbipd-win."
+    msg_warn "You're using WSL (Windows Subsystem for Linux), but your phone isn't visible yet.\n  You need the USB sharing tool to connect your phone to WSL."
     echo ""
-    echo "  Steps (run in Windows PowerShell as Administrator):"
-    echo "  1. usbipd list              # find your Apple device bus ID"
-    echo "  2. usbipd bind --busid <ID> # bind it for sharing"
-    echo "  3. usbipd attach --wsl --busid <ID>"
-    echo "  4. After entering DFU, re-attach (device re-enumerates on USB reset)."
+    echo "  Open Windows PowerShell as Administrator and follow these steps:"
     echo ""
-    echo "  Install usbipd if missing: winget install usbipd"
+    echo "  Step 1: List your USB devices to find your phone's bus ID:"
+    echo "          usbipd list"
+    echo ""
+    echo "  Step 2: Share your phone's USB connection (replace <ID> with the bus ID from Step 1):"
+    echo "          usbipd bind --busid <ID>"
+    echo ""
+    echo "  Step 3: Connect the phone to WSL:"
+    echo "          usbipd attach --wsl --busid <ID>"
+    echo ""
+    echo "  Step 4: After putting the phone in DFU mode (black screen, no logo),"
+    echo "          repeat Step 3 -- the phone disconnects briefly when entering DFU."
+    echo ""
+    echo "  Don't have the USB sharing tool? Install it:"
+    echo "          winget install usbipd"
     echo ""
     if lsusb 2>/dev/null | grep -q "05ac"; then
-        msg_ok "Apple device visible via lsusb -- USB passthrough is working."
+        msg_ok "Your phone is visible in WSL -- USB sharing is working."
     else
-        msg_err "No Apple USB device visible in WSL. Complete the passthrough steps above."
+        msg_err "Your phone still isn't visible in WSL. Please follow the steps above to share it."
     fi
 }
 
@@ -85,13 +94,13 @@ ensure_usbmuxd() {
         return 0
     fi
     if ! pgrep -x usbmuxd >/dev/null 2>&1; then
-        msg_info "usbmuxd not running, attempting to start it..."
+        msg_info "Starting phone communication service..."
         sudo -n usbmuxd 2>/dev/null || usbmuxd 2>/dev/null || true
         sleep 1
         if pgrep -x usbmuxd >/dev/null 2>&1; then
             msg_ok "usbmuxd started."
         else
-            msg_warn "Could not start usbmuxd. Normal-mode detection may not work. Try: sudo usbmuxd"
+            msg_warn "Could not start the phone communication service.\n  If your phone isn't detected, try running:\n    sudo usbmuxd"
         fi
     fi
 }
@@ -102,7 +111,7 @@ ensure_usbmuxd() {
 wait_for_device() {
     local elapsed=0
 
-    msg_info "Connect your iOS device via USB cable."
+    msg_info "Connect your iPhone via USB. Use a data-capable cable (not charge-only)."
     echo ""
 
     if [ "$DETECTED_OS" = "linux" ] || [ "$DETECTED_OS" = "wsl" ]; then
@@ -127,18 +136,18 @@ wait_for_device() {
             msg_ok "Device detected in normal mode!"
             return 0
         fi
-        printf "\r${CYAN}[*]${RESET} Waiting for device... %ds / %ds" "$elapsed" "$DEVICE_WAIT_TIMEOUT"
+        printf "\r${CYAN}[*]${RESET} Looking for your phone... %ds / %ds" "$elapsed" "$DEVICE_WAIT_TIMEOUT"
         sleep "$DEVICE_POLL_INTERVAL"
         elapsed=$((elapsed + DEVICE_POLL_INTERVAL))
     done
 
     echo ""
-    msg_err "No device detected within ${DEVICE_WAIT_TIMEOUT}s."
-    msg_info "Check: (1) screen is completely black (no Apple logo), (2) USB cable is data-capable, (3) connected directly (no hub)."
+    msg_err "No phone was found after waiting ${DEVICE_WAIT_TIMEOUT} seconds."
+    msg_info "Check the following:\n\n  Step 1: Screen must be completely black (no Apple logo).\n          If you see a logo, the phone is in recovery mode, not DFU.\n\n  Step 2: USB cable must support data transfer (not charge-only).\n\n  Step 3: Connect directly to the computer, not through a USB hub."
     if [ "$DETECTED_OS" = "wsl" ]; then
-        msg_info "WSL: re-attach with usbipd after entering DFU (device re-enumerates)."
+        msg_info "Since you're using WSL (Windows Subsystem for Linux):\n  After putting the phone in DFU mode, you need to re-share it.\n  In Windows PowerShell (as Admin), run:\n    usbipd attach --wsl --busid <ID>"
     fi
-    msg_info "USB permission denied? Run with sudo, or: sudo cp 99-apple-dfu.rules /etc/udev/rules.d/ && sudo udevadm control --reload"
+    msg_info "If your computer is blocking USB access to the phone:\n\n  To fix this, run the tool with administrator rights:\n    sudo ./start.sh\n\n  Or, to fix it permanently (so you don't need sudo every time):\n    sudo cp 99-apple-dfu.rules /etc/udev/rules.d/\n    sudo udevadm control --reload"
     return 1
 }
 
@@ -186,7 +195,7 @@ parse_device_info() {
     if [ "$DEVICE_MODE" = "dfu" ] && command -v lsusb >/dev/null 2>&1; then
         if read_dfu_serial_from_lsusb; then
             DEV_DFU="YES"
-            msg_warn "Using DFU serial info from lsusb to avoid a pre-exploit libusb probe."
+            msg_info "Reading device info from USB..."
         fi
     fi
 
@@ -209,9 +218,8 @@ parse_device_info() {
     output="$("$BINARY" --detect-only 2>&1)" || true
 
     if [ -z "$output" ]; then
-        msg_err "Device query returned no output. The binary may have crashed or device disconnected."
-        msg_info "Ensure the device is still connected. On Linux: check usbmuxd (sudo systemctl status usbmuxd)."
-        msg_info "USB permission denied? Run with sudo, or: sudo cp 99-apple-dfu.rules /etc/udev/rules.d/ && sudo udevadm control --reload"
+        msg_err "Could not read any information from your phone.\n  It may have disconnected. Please check the USB cable is still plugged in."
+        msg_info "If the phone is still connected, try running with administrator rights:\n    sudo ./start.sh\n\n  Or, to fix USB permissions permanently:\n    sudo cp 99-apple-dfu.rules /etc/udev/rules.d/\n    sudo udevadm control --reload"
         return 0
     fi
 
@@ -230,7 +238,7 @@ parse_device_info() {
        { [ -z "$DEV_CPID" ] || [ "$DEV_CPID" = "0x0000" ]; } &&
        command -v lsusb >/dev/null 2>&1; then
         if read_dfu_serial_from_lsusb; then
-            msg_warn "Using DFU serial fallback from lsusb (libusb descriptor reads timed out)."
+            msg_info "Reading device info using a fallback method..."
         fi
     fi
 

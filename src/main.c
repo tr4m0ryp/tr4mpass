@@ -43,8 +43,8 @@ static int detect_device(device_info_t *dev, const cli_opts_t *opts)
         if (!have_manual_ids) {
             if (usb_dfu_read_info(usb_handle, iserial, &cpid, &ecid,
                                   serial, sizeof(serial)) < 0)
-                log_warn("[device] Failed to read DFU serial descriptor. "
-                         "Try: --cpid 0x<CPID> --ecid 0x<ECID> manually");
+                log_warn("[device] Could not read your phone's identity. "
+                         "If this keeps happening, you can provide it manually with --cpid and --ecid");
         } else {
             log_info("Skipping DFU serial probe because manual IDs were supplied");
         }
@@ -60,32 +60,33 @@ static int detect_device(device_info_t *dev, const cli_opts_t *opts)
     /* DIAG: improved device-not-found message (P4, P5) */
     log_info("No DFU device found, trying normal mode...");
     if (device_detect(dev) < 0) {
-        log_error("[device] No device detected. Check: "
-                  "(1) USB cable is data-capable (not charge-only), "
-                  "(2) device is in DFU mode (black screen, no Apple logo), "
-                  "(3) try a different USB port (avoid hubs)");
+        log_error("[device] No phone was found.\n"
+                  "  Step 1: Make sure you are using a data cable (not a charging-only cable).\n"
+                  "  Step 2: Put your phone in DFU mode (the screen should be completely black, no Apple logo).\n"
+                  "  Step 3: Try a different USB port. Avoid USB hubs.");
 #ifdef __linux__
-        log_error("[device] On Linux: run as root or install udev rules "
-                  "(99-apple-dfu.rules). On WSL: usbipd attach --wsl --busid <BUSID>");
+        log_error("[device] On Linux: try running with sudo, or set up USB permissions "
+                  "(see the included 99-apple-dfu.rules file).\n"
+                  "[device]   On WSL (Windows Subsystem for Linux): share your phone's USB using the USB sharing tool.");
 #endif
         return -1;
     }
     if (device_query_info(dev) < 0)
-        log_warn("[device] Incomplete device info (partial data may be available)");
+        log_warn("[device] Could not read all phone details, but enough to continue");
     return 0;
 }
 
 static void enrich_chip_info(device_info_t *dev)
 {
     if (dev->cpid == 0) {
-        log_warn("[device] CPID not available, chip lookup skipped. "
-                 "Try: --cpid 0x<CPID> to set manually");
+        log_warn("[device] Could not identify your phone's chip. "
+                 "You can set it manually with --cpid");
         return;
     }
     const chip_info_t *chip = chip_db_lookup(dev->cpid);
     if (!chip) {
-        log_warn("[device] CPID 0x%04X not in chip database. "
-                 "Device may be unsupported", dev->cpid);
+        log_warn("[device] Your phone's chip (ID: 0x%04X) is not recognized. "
+                 "This phone may not be supported", dev->cpid);
         snprintf(dev->chip_name, sizeof(dev->chip_name), "Unknown");
         dev->checkm8_vulnerable = 0;
         return;
@@ -109,7 +110,7 @@ static void register_modules(void)
 /* DIAG: improved unsupported-device diagnostics (P3) */
 static void print_module_diagnostics(const device_info_t *dev)
 {
-    log_error("[device] No compatible bypass module for this device");
+    log_error("[device] This phone is not compatible with any available bypass method");
     log_error("[device]   CPID=0x%04X Chip=%s DFU=%s checkm8=%s",
               dev->cpid,
               dev->chip_name[0] ? dev->chip_name : "(unknown)",
@@ -117,22 +118,23 @@ static void print_module_diagnostics(const device_info_t *dev)
               dev->checkm8_vulnerable ? "YES" : "NO");
 
     if (!dev->is_dfu_mode) {
-        log_error("[device] Both paths require DFU mode. "
-                  "Enter DFU: hold Power+Home (A5-A9) or Volume Down+Side (A10+) "
-                  "then release Power after 3s");
+        log_error("[device] Your phone needs to be in DFU mode (black screen, no logo) for this to work.\n"
+                  "[device]   See the DFU instructions above, or search online for 'enter DFU mode' + your iPhone model.");
     } else if (!dev->checkm8_vulnerable && dev->cpid != 0) {
         /* A12+ detected -- the most common confusion (P3, P17) */
-        log_error("[device] CPID 0x%04X (%s) is A12 or newer -- NOT supported by "
-                  "checkm8. Only A5-A11 (iPhone 4s through iPhone X) are supported",
-                  dev->cpid,
-                  dev->chip_name[0] ? dev->chip_name : "unknown chip");
+        log_error("[device] This iPhone uses an %s chip (or newer), which cannot be bypassed with this tool.\n"
+                  "[device]   Only iPhones with A5-A11 chips are supported (iPhone 5s through iPhone X).\n"
+                  "[device]   Your device was detected as: %s (chip ID: 0x%04X)",
+                  dev->chip_name[0] ? dev->chip_name : "unknown chip",
+                  dev->chip_name[0] ? dev->chip_name : "unknown chip",
+                  dev->cpid);
     } else if (dev->cpid == 0) {
-        log_error("[device] CPID is 0x0000 -- serial descriptor unreadable. "
-                  "Try: --cpid 0x<CPID> (find CPID with: lsusb -v -d " DFU_USB_VIDPID_STR ")");
+        log_error("[device] Could not read your phone's chip ID.\n"
+                  "[device]   Try reconnecting the USB cable and re-entering DFU mode (black screen, no logo).");
     } else if (dev->chip_name[0] == '\0' ||
                strcmp(dev->chip_name, "Unknown") == 0) {
-        log_error("[device] CPID 0x%04X not in chip database. "
-                  "File an issue with your device model", dev->cpid);
+        log_error("[device] Your phone's chip (ID: 0x%04X) is not recognized by this tool.\n"
+                  "[device]   This phone model may not be supported yet. Please report your device model.", dev->cpid);
     }
 }
 
@@ -170,7 +172,7 @@ int main(int argc, char *argv[])
      * pristine (main.c's getopt_long below will permute argv).
      */
     if (cli_parse_bypass_flags(argc, argv) != 0) {
-        log_error("[cli] Failed to parse bypass-pipeline CLI flags");
+        log_error("[cli] Could not understand the command-line options. Run with --help to see available options");
         return 1;
     }
 
@@ -183,8 +185,8 @@ int main(int argc, char *argv[])
     }
 
     if (usb_dfu_init() < 0) {
-        log_error("[usb] Failed to initialize USB subsystem. "
-                  "Check: libusb installed (libusb-1.0-0-dev)");
+        log_error("[usb] Could not connect to USB.\n"
+                  "[usb]   Make sure the USB software is installed. On Linux: sudo apt install libusb-1.0-0-dev");
         return 1;
     }
     if (detect_device(&dev, &opts) < 0) {
@@ -262,9 +264,9 @@ int main(int argc, char *argv[])
     log_info("Executing module: %s", mod->name);
     ret = bypass_execute(mod, &dev);
     if (ret == 0)
-        printf("\n[+] Bypass completed successfully.\n");
+        printf("\n[+] Done! The bypass completed successfully.\n");
     else
-        printf("\n[-] Bypass failed (error %d).\n", ret);
+        printf("\n[-] The bypass did not complete (error code: %d). Try again, or check your USB connection.\n", ret);
 
     cleanup(&dev);
     return (ret == 0) ? 0 : 1;

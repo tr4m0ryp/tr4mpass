@@ -34,33 +34,33 @@ is_faceid_device() {
 # guide_dfu_home_button -- Print DFU entry steps for Home-button devices.
 guide_dfu_home_button() {
     echo ""
-    msg_info "DFU entry instructions (Home button device):"
+    msg_info "How to enter DFU mode (your phone has a Home button):"
     echo ""
-    echo "  1. Connect device to computer via USB"
-    echo "  2. Power off the device completely"
-    echo "  3. Hold Power + Home for 10 seconds"
-    echo "  4. Release Power, keep holding Home for 5 more seconds"
-    echo "  5. Screen must be BLACK (not Apple logo)"
+    echo "  Step 1: Connect the phone to the computer via USB."
+    echo "  Step 2: Power off the phone completely."
+    echo "  Step 3: Hold Power + Home for 10 seconds."
+    echo "  Step 4: Release Power, keep holding Home for 5 more seconds."
+    echo "  Step 5: Screen must be completely BLACK (no Apple logo)."
     echo ""
-    echo "  If you see the Apple logo, you entered recovery mode."
-    echo "  Start over from step 2."
+    echo "  If you see the Apple logo, that is recovery mode, not DFU."
+    echo "  Start over from Step 2."
     echo ""
 }
 
 # guide_dfu_faceid -- Print DFU entry steps for Face ID / buttonless devices.
 guide_dfu_faceid() {
     echo ""
-    msg_info "DFU entry instructions (Face ID / no Home button device):"
+    msg_info "How to enter DFU mode (your phone has Face ID / no Home button):"
     echo ""
-    echo "  1. Connect device to computer via USB"
-    echo "  2. Quick-press Volume Up, then Volume Down"
-    echo "  3. Hold Side button until screen goes black"
-    echo "  4. Hold Side + Volume Down for 5 seconds"
-    echo "  5. Release Side, keep holding Volume Down for 10 seconds"
-    echo "  6. Screen must be BLACK (not Apple logo)"
+    echo "  Step 1: Connect the phone to the computer via USB."
+    echo "  Step 2: Quick-press Volume Up, then Volume Down."
+    echo "  Step 3: Hold the Side button until the screen goes black."
+    echo "  Step 4: Hold Side + Volume Down for 5 seconds."
+    echo "  Step 5: Release Side, keep holding Volume Down for 10 more seconds."
+    echo "  Step 6: Screen must be completely BLACK (no Apple logo)."
     echo ""
-    echo "  If you see the Apple logo, you entered recovery mode."
-    echo "  Start over from step 2."
+    echo "  If you see the Apple logo, that is recovery mode, not DFU."
+    echo "  Start over from Step 2."
     echo ""
 }
 
@@ -79,7 +79,7 @@ wait_for_dfu_entry() {
         guide_dfu_home_button
     fi
 
-    msg_info "Waiting for DFU mode..."
+    msg_info "Waiting for your phone to enter DFU mode (black screen, no logo)..."
 
     local elapsed=0
 
@@ -95,10 +95,10 @@ wait_for_dfu_entry() {
     done
 
     echo ""
-    msg_err "DFU mode not detected within ${DFU_ENTRY_TIMEOUT}s."
-    msg_info "No device in DFU. Ensure: screen is completely black (no Apple logo), cable is data-capable, connected directly (no hub)."
+    msg_err "Your phone didn't enter DFU mode after ${DFU_ENTRY_TIMEOUT} seconds."
+    msg_info "Check the following:\n\n  Step 1: Screen must be completely black (no Apple logo).\n          If you see a logo, that is recovery mode. Try the button sequence again.\n\n  Step 2: USB cable must support data transfer (not charge-only).\n\n  Step 3: Connect directly to the computer, not through a USB hub."
     if [ "$DETECTED_OS" = "wsl" ]; then
-        msg_info "WSL: re-attach after entering DFU: usbipd attach --wsl --busid <BUSID>"
+        msg_info "Since you're using WSL (Windows Subsystem for Linux):\n  After entering DFU mode, you need to re-share the phone.\n  In Windows PowerShell (as Admin), run:\n    usbipd attach --wsl --busid <ID>"
     fi
     exit 1
 }
@@ -110,9 +110,9 @@ handle_dfu_requirement() {
         return 0
     fi
     if [ "$DEV_CHECKM8" = "YES" ]; then
-        wait_for_dfu_entry "Path A (checkm8) requires DFU mode, but device is in normal mode."
+        wait_for_dfu_entry "Your phone needs to be in DFU mode (black screen, no logo) for the bypass to work. It's currently in normal mode."
     elif [ "$DEV_STATUS" = "SUPPORTED" ]; then
-        wait_for_dfu_entry "Path B (A12+ bypass) requires DFU mode, but device is in normal mode."
+        wait_for_dfu_entry "Your phone needs to be in DFU mode (black screen, no logo) for the bypass to work. It's currently in normal mode."
     fi
 }
 
@@ -121,9 +121,8 @@ handle_dfu_requirement() {
 # Exits: 1 if device is not in the support database
 gate_support() {
     if [ "$DEV_STATUS" = "UNSUPPORTED" ]; then
-        msg_err "Device ${DEV_MODEL:-(unknown)} uses chip CPID ${DEV_CPID:-(unknown)} which is not supported."
-        msg_info "This tool supports A5-A11 chips (iPhone 5s through iPhone X). A12+ Path B is experimental."
-        msg_info "If you believe this is wrong, re-enter DFU and check the USB cable is data-capable."
+        msg_err "This iPhone cannot be bypassed with this tool.\n  Only iPhones with A5-A11 chips are supported (iPhone 5s through iPhone X).\n  Your device was detected as: ${DEV_MODEL:-(unknown)} (chip ID: ${DEV_CPID:-(unknown)})"
+        msg_info "If you think this is a mistake:\n\n  Step 1: Try entering DFU mode again (screen must be completely black).\n\n  Step 2: Make sure the USB cable supports data transfer (not charge-only)."
         exit 1
     fi
 

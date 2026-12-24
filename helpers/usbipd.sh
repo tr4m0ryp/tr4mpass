@@ -23,16 +23,16 @@ start_usbipd_auto_attach() {
     if ! command -v powershell.exe >/dev/null 2>&1; then
         return 0
     fi
-    msg_info "Starting usbipd auto-attach (keeps device visible after USB resets)..."
+    msg_info "Setting up automatic USB reconnection (this keeps your phone connected during the process)..."
     USBIPD_AUTOATTACH_PID=$(
         powershell.exe -NoProfile -Command \
             'Start-Process -FilePath usbipd -ArgumentList "attach","--hardware-id","05ac:1227","--wsl","--auto-attach" -WindowStyle Hidden -PassThru | Select-Object -ExpandProperty Id' \
             2>/dev/null | tr -d '\r\n'
     ) || USBIPD_AUTOATTACH_PID=""
     if [ -n "$USBIPD_AUTOATTACH_PID" ]; then
-        msg_ok "usbipd auto-attach running (PID $USBIPD_AUTOATTACH_PID)."
+        msg_ok "Automatic USB reconnection is active."
     else
-        msg_warn "Could not start usbipd auto-attach. Exploit retries may fail if device resets. Install usbipd-win: winget install usbipd"
+        msg_warn "Could not set up automatic USB reconnection.\n  If your phone disconnects during the process, you may need to reconnect it manually.\n  To install the USB sharing tool, run in Windows PowerShell: winget install usbipd"
     fi
 }
 

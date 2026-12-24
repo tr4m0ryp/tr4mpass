@@ -50,7 +50,7 @@ PKGCONFIG_DEPS=(
 
 for _h in os_detect.sh deps.sh device.sh dfu_guide.sh usbipd.sh; do
     if [ ! -f "$HELPERS_DIR/$_h" ]; then
-        printf "[-] Missing %s -- aborting.\n" "$HELPERS_DIR/$_h" >&2
+        printf "[-] A required file is missing: %s\n    Try re-downloading the tool.\n" "$HELPERS_DIR/$_h" >&2
         exit 1
     fi
     # shellcheck source=helpers/os_detect.sh
@@ -72,9 +72,9 @@ main() {
     echo "----------------------------------------"
 
     if ! wait_for_device; then
-        msg_info "No device detected. Check: (1) cable is data-capable (not charge-only), (2) try a different USB port (avoid hubs), (3) device is powered on or in DFU (black screen)."
+        msg_info "No phone was detected. Check the following:\n  Step 1: USB cable must support data transfer (not charge-only).\n  Step 2: Connect directly to the computer (not through a USB hub).\n  Step 3: Phone must be powered on, or in DFU mode (black screen, no logo)."
         if [ "$DETECTED_OS" = "wsl" ]; then
-            msg_info "WSL: re-attach after DFU entry: usbipd attach --wsl --busid <BUSID>"
+            msg_info "On WSL (Windows Subsystem for Linux):\n  After putting the phone in DFU mode, re-share it by running in PowerShell:\n    usbipd attach --wsl --busid <BUSID>"
         fi
         exit 1
     fi
@@ -82,23 +82,29 @@ main() {
     # Only parse detailed info if device is in normal mode
     # (DFU mode devices cannot be queried via lockdownd).
     if [ "$DEVICE_MODE" = "normal" ]; then
-        msg_info "Querying device information..."
+        msg_info "Reading information from your phone..."
         parse_device_info
         display_device_info
         gate_support
     else
         # DFU mode -- query CPID from serial descriptor to determine path
-        msg_info "Device in DFU mode. Querying chip info..."
+        msg_info "Phone is in DFU mode (black screen, no logo). Reading chip info..."
         parse_device_info
 
         # Derive real support status from parsed CPID
         if [ -z "$DEV_CPID" ] || [ "$DEV_CPID" = "0x0000" ]; then
-            msg_err "CPID not read from DFU serial. Device may not be in true SecureROM DFU mode."
-            msg_info "Re-enter DFU with the precise button sequence:"
-            msg_info "  Home button:  Power+Home 10s, release Power, hold Home 5s"
-            msg_info "  Face ID:      Vol-Up, Vol-Down, hold Side to black, Side+Vol-Down 5s, release Side, hold Vol-Down 10s"
-            msg_info "Screen must stay completely BLACK (no Apple logo)."
-            msg_info "USB permission denied? Run with sudo, or: sudo cp 99-apple-dfu.rules /etc/udev/rules.d/ && sudo udevadm control --reload"
+            msg_err "Could not read your phone's chip information.\n  Your phone may not be fully in DFU mode (black screen, no logo)."
+            msg_info "Please try entering DFU mode again:"
+            msg_info "  If your phone has a Home button:"
+            msg_info "    Step 1: Hold Power + Home for 10 seconds"
+            msg_info "    Step 2: Let go of Power, keep holding Home for 5 more seconds"
+            msg_info "  If your phone has Face ID (no Home button):"
+            msg_info "    Step 1: Quick-press Volume Up, then Volume Down"
+            msg_info "    Step 2: Hold the Side button until the screen goes black"
+            msg_info "    Step 3: Hold Side + Volume Down for 5 seconds"
+            msg_info "    Step 4: Let go of Side, keep holding Volume Down for 10 seconds"
+            msg_info "  The screen must stay completely BLACK (no Apple logo)."
+            msg_info "If your computer is blocking USB access to the phone,\n  run the tool with administrator rights: sudo ./start.sh"
             exit 1
         fi
 
@@ -114,9 +120,8 @@ main() {
         echo ""
 
         if [ "$DEV_STATUS" = "UNSUPPORTED" ]; then
-            msg_err "Device ${DEV_MODEL:-(unknown)} uses chip CPID ${DEV_CPID:-(unknown)} which is not supported."
-            msg_info "This tool supports A5-A11 chips (iPhone 5s through iPhone X). A12+ Path B is experimental."
-            msg_info "If you believe this is wrong, re-enter DFU and check the USB cable is data-capable."
+            msg_err "This phone cannot be bypassed with this tool.\n  Only iPhones with A5-A11 chips are supported (iPhone 5s through iPhone X).\n  Your device was detected as: ${DEV_CHIP_NAME:-(unknown)} (chip ID: ${DEV_CPID:-(unknown)})"
+            msg_info "If this seems wrong, try:\n  Step 1: Re-enter DFU mode (screen must be completely black).\n  Step 2: Use a data-capable USB cable (not charge-only)."
             exit 1
         fi
 
@@ -126,22 +131,22 @@ main() {
     fi
 
     echo ""
-    msg_info "Starting tr4mpass..."
+    msg_info "Starting the bypass process..."
     echo ""
 
     # Final validation before exec.
     if [ ! -e "$BINARY" ]; then
-        msg_err "Binary not found at $BINARY. Build may have failed."
-        msg_info "Run 'make' manually to see errors."
+        msg_err "The tool could not be built properly. Please try running it again."
+        msg_info "If this keeps happening, try running 'make' to see what went wrong."
         exit 1
     fi
     if [ -d "$BINARY" ]; then
-        msg_err "Expected binary at $BINARY but found a directory."
-        msg_info "Remove it and rebuild: rm -rf '$BINARY' && make clean && make"
+        msg_err "Something went wrong with the tool's build files."
+        msg_info "To fix this, run these commands:\n  Step 1: rm -rf '$BINARY'\n  Step 2: make clean\n  Step 3: make"
         exit 1
     fi
     if [ ! -x "$BINARY" ]; then
-        msg_err "Binary exists but is not executable. Run: chmod +x $BINARY"
+        msg_err "The tool was built but can't be run yet.\n  To fix this, run: chmod +x $BINARY"
         exit 1
     fi
 
