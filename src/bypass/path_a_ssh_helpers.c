@@ -81,7 +81,9 @@ ssh_tcp_connect(const char *host, int port)
         return -1;
     }
     if (connect(sock, (struct sockaddr *)&sa, sizeof(sa)) != 0) {
-        log_error(LOG_TAG " connect(%s:%d) failed: %s",
+        log_error(LOG_TAG " connect(%s:%d) failed: %s. "
+                  "Check: SSH enabled on device, port not blocked by "
+                  "firewall, correct host/port.",
                   host, port, strerror(errno));
         close(sock);
         return -1;
@@ -125,12 +127,17 @@ ssh_open(ssh_sess_t **sess_out, const char *host, int port,
     libssh2_session_set_blocking(s->session, 1);
 
     if (libssh2_session_handshake(s->session, s->sock) != 0) {
-        log_error(LOG_TAG " handshake failed on %s:%d", host, port);
+        log_error(LOG_TAG " SSH handshake failed on %s:%d. "
+                  "Check: SSH daemon running on device, port correct, "
+                  "no firewall blocking.",
+                  host, port);
         goto fail;
     }
 
     if (libssh2_userauth_password(s->session, user, password) != 0) {
-        log_error(LOG_TAG " password auth failed for user '%s'", user);
+        log_error(LOG_TAG " SSH auth failed for user '%s' on %s:%d. "
+                  "Check: correct password (default: alpine), SSH enabled.",
+                  user, host, port);
         goto fail;
     }
 
