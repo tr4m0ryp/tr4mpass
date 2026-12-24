@@ -39,6 +39,10 @@ static libusb_context *g_ctx = NULL;
 static char    g_pre_claim_serial[DFU_SERIAL_MAX];
 static uint8_t g_pre_claim_iserial_idx;
 
+static int read_string_descriptor_utf16_ascii(libusb_device_handle *handle,
+                                              uint8_t index,
+                                              unsigned char *buf, size_t buf_len);
+
 int usb_dfu_init(void)
 {
     int ret;
