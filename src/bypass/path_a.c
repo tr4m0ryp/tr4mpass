@@ -142,11 +142,14 @@ static int
 path_a_execute(device_info_t *dev)
 {
     int ret;
+    int stop_after;
 
     if (!dev) {
         log_error(LOG_TAG "execute called with NULL device");
         return -1;
     }
+
+    stop_after = path_a_stop_after();
 
     log_info(LOG_TAG "=== Starting A5-A11 bypass for %s ===",
              dev->product_type);
