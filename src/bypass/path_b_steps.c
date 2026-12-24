@@ -179,10 +179,23 @@ int step_reboot_to_normal(device_info_t *dev)
         return -1;
     }
 
-    /* Reconnect via lockdownd to populate dev->handle / dev->lockdown */
-    if (device_detect(dev) < 0) {
-        log_error("[path_b] device_detect failed after reboot");
-        return -1;
+    /* Reconnect via lockdownd with retry -- the device may need a few
+     * seconds after appearing on usbmux before lockdownd is ready. */
+    {
+        int retry;
+        int connected = -1;
+        for (retry = 0; retry < 5 && connected != 0; retry++) {
+            connected = device_detect(dev);
+            if (connected != 0) {
+                log_debug("[path_b] device_detect attempt %d failed, retrying...",
+                          retry + 1);
+                sleep(3);
+            }
+        }
+        if (connected != 0) {
+            log_error("[path_b] device_detect failed after %d attempts", retry);
+            return -1;
+        }
     }
     if (device_query_info(dev) < 0)
         log_warn("[path_b] device_query_info incomplete (continuing)");
