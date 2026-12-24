@@ -70,23 +70,20 @@ The exploit triggers a controlled heap overflow during DFU USB descriptor handli
 **Limitations:** tethered (lost on reboot). iPhone 5s and iPhone 6 lose cellular service after bypass (WiFi only). All others keep full signal.
 
 ```mermaid
-flowchart TD
+flowchart LR
     classDef start fill:#2d6a4f,stroke:#1b4332,color:#fff
     classDef exploit fill:#1d3557,stroke:#0d1b2a,color:#fff
     classDef fs fill:#e76f51,stroke:#c1440e,color:#fff
     classDef done fill:#2d6a4f,stroke:#1b4332,color:#fff
 
-    A[Device in DFU Mode]:::start
-    B[Send checkm8 exploit<br/>heap overflow + use-after-free<br/>in SecureROM USB stack]:::exploit
-    C[Execute shellcode<br/>in bootrom context]:::exploit
-    D[Load custom ramdisk<br/>via USB]:::exploit
-    E[Patch kernel<br/>bypass code signing]:::exploit
-    F[Mount root filesystem<br/>read-write]:::fs
-    G[Inject activation record<br/>remove Setup.app]:::fs
-    H[Reboot device]:::fs
-    I[Device activated<br/>tethered: lost on reboot]:::done
+    A[DFU Mode]:::start
+    B[checkm8 exploit<br/>heap overflow + UAF]:::exploit
+    C[Shellcode +<br/>custom ramdisk]:::exploit
+    D[Patch kernel<br/>mount rootfs r/w]:::fs
+    E[Inject activation record<br/>remove Setup.app]:::fs
+    F[Reboot: activated<br/>tethered]:::done
 
-    A --> B --> C --> D --> E --> F --> G --> H --> I
+    A --> B --> C --> D --> E --> F
 ```
 
 ### Path B: Session Activation (A12 and later)
