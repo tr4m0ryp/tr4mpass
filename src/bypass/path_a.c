@@ -241,6 +241,11 @@ path_a_execute(device_info_t *dev)
         return -1;
     }
 
+    if (stop_after == 7) {
+        log_info(LOG_TAG "staged run: stopping after step 7 (TR4MPASS_STOP_AFTER)");
+        return 0;
+    }
+
     /* Step 8: Verify activation state */
     log_info(LOG_TAG "[8/8] Verifying activation state");
     ret = activation_is_activated(dev);
