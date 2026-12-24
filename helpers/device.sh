@@ -246,7 +246,7 @@ parse_device_info() {
         DEV_BYPASS="Path A (checkm8, A5-A11)"
         DEV_STATUS="SUPPORTED"
     elif [ -n "$DEV_CPID" ] && [ "$DEV_CPID" != "0x0000" ]; then
-        DEV_BYPASS="Path B (identity, A12+)"
+        DEV_BYPASS="Path B (A12+ session activation, iOS 12-26.1)"
         DEV_STATUS="SUPPORTED"
     else
         DEV_BYPASS="(none)"
