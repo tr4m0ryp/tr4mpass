@@ -247,10 +247,10 @@ static int path_b_execute(device_info_t *dev)
     plist_free(response);
     plist_free(info);
 
-    /* Step 9: deletescript cleanup */
+    /* Step 10: deletescript cleanup */
     step_deletescript(dev);
 
-    /* Step 10: verify activation */
+    /* Verify activation */
     rc = step_verify(dev);
 
     if (rc == 0) {
