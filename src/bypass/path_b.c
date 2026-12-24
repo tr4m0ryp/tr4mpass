@@ -93,13 +93,13 @@ static int step_manipulate_identity(device_info_t *dev)
 }
 
 /*
- * step_detect_signal -- Step 4/10: detect and display signal info.
+ * step_detect_signal -- Step 5/10: detect and display signal info.
  */
 static int step_detect_signal(device_info_t *dev)
 {
     signal_type_t sig;
 
-    log_info("[path_b] Step 4/10: Detecting signal type...");
+    log_info("[path_b] Step 5/10: Detecting signal type...");
 
     sig = signal_detect_type(dev);
     (void)sig; /* Used implicitly by signal_print_info */
