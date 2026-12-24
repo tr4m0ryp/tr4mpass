@@ -5,7 +5,7 @@
  * bare `return -1` sites this pass did not migrate.
  */
 
-static const char *LOG_TAG = "[errors]";
+static const char *LOG_TAG __attribute__((unused)) = "[errors]";
 
 #include "util/errors.h"
 #include "util/log.h"
