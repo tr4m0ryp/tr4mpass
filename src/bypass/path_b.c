@@ -141,13 +141,13 @@ static int step_activate(device_info_t *dev, plist_t response)
 }
 
 /*
- * step_deletescript -- Step 9/10: run post-bypass cleanup.
+ * step_deletescript -- Step 10/10: run post-bypass cleanup.
  */
 static int step_deletescript(device_info_t *dev)
 {
     int rc;
 
-    log_info("[path_b] Step 9/10: Running deletescript cleanup...");
+    log_info("[path_b] Step 10/10: Running deletescript cleanup...");
 
     rc = deletescript_run(dev);
     if (rc != 0) {
