@@ -21,9 +21,14 @@
 #include "device/usb_dfu.h"
 #include "util/log.h"
 
-/* Polling interval (2 s) and max wait for device mode transitions */
+/* Polling interval (2 s) and max wait for device mode transitions.
+ * RECOVERY_WAIT_SECS is a calibration knob, not a hard spec --
+ * DFU_ABORT does not always kick A12+ into recovery on its own, and
+ * users often finish the transition with the manual button sequence.
+ * 60s was too tight (one device landed at 52s); raise if slower devices
+ * or manual entry need more room. */
 #define REBOOT_POLL_USEC     2000000
-#define RECOVERY_WAIT_SECS   60
+#define RECOVERY_WAIT_SECS   120
 #define NORMAL_WAIT_SECS     90
 
 /* Apple USB IDs */
