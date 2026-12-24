@@ -10,6 +10,7 @@
 
 #include "bypass/path_a_internal.h"
 #include "bypass/path_a_ssh_internal.h"
+#include "bypass/path_a_scp.h"
 #include "device/device.h"
 #include "util/log.h"
 
