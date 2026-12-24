@@ -393,6 +393,10 @@ A potential bypass vector has been identified through **VU#346053**, an unpatche
 
 **Not implemented yet.** See [`26.3-vulnerability.md`](26.3-vulnerability.md) for the full technical analysis, proposed attack chain, and implementation roadmap.
 
+**External research:**
+- [murphieslaw23's 26.3 analysis](https://github.com/murphieslaw23/26.3-vulnerability.md) -- the most complete public research on iOS 26.3 activation internals. Confirms only 6 mobileactivationd commands remain. Documents the nonce barrier (FairPlay DRM checks lock status before generating nonce) and 4 forward paths: WebKit RCE via captive portal, HTTP activation endpoint discovery, TLS downgrade during captive portal transition, and firmware diffing of mobileactivationd between 26.1 and 26.3.
+- [ncxcy/iOS-26.5-mobileactivationd-vulns](https://github.com/ncxcy/iOS-26.5-mobileactivationd-vulns) -- claims nonce comparison is never performed in iOS 26.5 activation record verification. Unverified, single author. If true, Path B might work on 26.5 even if 26.2-26.4 are blocked.
+
 ---
 
 ## References

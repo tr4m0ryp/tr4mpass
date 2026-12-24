@@ -23,7 +23,7 @@ typedef struct libusb_device_handle libusb_device_handle;
 #else
 #include <libimobiledevice/libimobiledevice.h>
 #include <libimobiledevice/lockdown.h>
-#include <libusb.h>
+#include "compat/libusb_compat.h"
 #endif
 
 #define DEVICE_FIELD_LEN 128

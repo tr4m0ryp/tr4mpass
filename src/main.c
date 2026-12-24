@@ -122,11 +122,16 @@ static void print_module_diagnostics(const device_info_t *dev)
                 "Your phone needs to be in DFU mode (black screen, no logo). "
                 "See DFU instructions for your model");
     } else if (!dev->checkm8_vulnerable && dev->cpid != 0) {
-        /* A12+ detected but Path B probe rejected it -- leave iOS 26.2+
-         * messaging intact per user request. */
-        err_ctx(ERR_CHIP_UNSUPPORTED, diag,
-                "This chip (A12+) needs Path B, which supports iOS 12-26.1. "
-                "iOS 26.2+ removed the factory activation commands Path B uses");
+        /* A12+ detected -- direct to Path C (usbliter8) or Path B. */
+        if (path_c_supported((uint16_t)dev->cpid)) {
+            err_ctx(ERR_CHIP_UNSUPPORTED, diag,
+                    "This chip (A12/A13) supports Path C (usbliter8, RP2350 required). "
+                    "Use --force-path-c or see README for hardware setup");
+        } else {
+            err_ctx(ERR_CHIP_UNSUPPORTED, diag,
+                    "This chip (A12+) needs Path B, which supports iOS 12-26.1. "
+                    "iOS 26.2+ removed the factory activation commands Path B uses");
+        }
     } else if (dev->cpid == 0) {
         err_ctx(ERR_CPID_UNPARSED, diag,
                 "Try reconnecting USB and re-entering DFU mode, or use --cpid to set manually");
