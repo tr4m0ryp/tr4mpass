@@ -6,47 +6,34 @@
  * falling back through UTF-16 raw reads, and parsing CPID/ECID hex
  * fields from the resulting ASCII string.
  */
-
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
 #include <inttypes.h>
 #include <unistd.h>
-
 #include "device/usb_dfu.h"
 #include "util/log.h"
 
-/* Legacy fallback string indices tried when the device does not
- * advertise a serial descriptor via bDeviceDescriptor.iSerialNumber.
- * Pre-A9 iBoot exposes CPID/ECID at index 3; A14+ moves it to 4. */
+/* Legacy fallback string indices for bDeviceDescriptor.iSerialNumber.
+ * Pre-A9 iBoot: index 3; A14+: index 4. */
 #define DFU_SERIAL_LEGACY_A  3
 #define DFU_SERIAL_LEGACY_B  4
 
-/* Retry / timing constants for descriptor reads */
-#define USB_SERIAL_READ_RETRIES    3
+#define USB_SERIAL_READ_RETRIES    3       /* descriptor read attempts */
 #define USB_SERIAL_RETRY_DELAY_US  50000   /* 50ms between retries */
-
-/* USB language ID for direct UTF-16 descriptor reads */
-#define USB_LANGID_ENGLISH_US  0x0409
-
-/* ASCII printable range for UTF-16 -> ASCII conversion */
-#define ASCII_PRINTABLE_MIN  0x20
-#define ASCII_PRINTABLE_MAX  0x7E
-
-/* Length of "Apple Mobile Device" prefix for product-string detection */
-#define APPLE_PRODUCT_STRING_PREFIX_LEN  19
+#define USB_LANGID_ENGLISH_US      0x0409  /* fixed langid for UTF-16 reads */
+#define ASCII_PRINTABLE_MIN        0x20
+#define ASCII_PRINTABLE_MAX        0x7E
+#define APPLE_PRODUCT_PREFIX_LEN   19      /* strlen("Apple Mobile Device") */
 
 /* Parse hex value after key prefix (e.g. "CPID:" -> 0x8015). */
 static int parse_hex_field(const char *serial, const char *key, uint64_t *out)
 {
     const char *p;
     char *endptr;
-
-    if (!serial || !key || !out)
-        return -1;
+    if (!serial || !key || !out) return -1;
     p = strstr(serial, key);
-    if (!p)
-        return -1;
+    if (!p) return -1;
     endptr = NULL;
     *out = strtoull(p + strlen(key), &endptr, 16);
     if (!endptr || endptr == p + strlen(key)) {
@@ -58,52 +45,40 @@ static int parse_hex_field(const char *serial, const char *key, uint64_t *out)
 
 /*
  * Fallback descriptor reader for usbipd/libusb stacks where
- * libusb_get_string_descriptor_ascii() times out while fetching language IDs.
- * Reads the UTF-16LE string directly with a fixed langid and converts to ASCII.
+ * libusb_get_string_descriptor_ascii() times out fetching language IDs.
+ * Reads the UTF-16LE string directly with a fixed langid, converts to ASCII.
  */
 static int read_string_descriptor_utf16_ascii(libusb_device_handle *handle,
                                               uint8_t index,
                                               unsigned char *buf, size_t buf_len)
 {
     unsigned char raw[DFU_SERIAL_MAX * 2];
-    int ret;
-    int raw_len;
-    int out = 0;
-    int i;
-
+    int ret, raw_len, out = 0, i;
     if (!handle || !buf || buf_len < 2 || index == 0)
         return LIBUSB_ERROR_INVALID_PARAM;
-
     ret = libusb_get_string_descriptor(handle, index, USB_LANGID_ENGLISH_US,
                                        raw, (int)sizeof(raw));
-    if (ret < 0)
-        return ret;
+    if (ret < 0) return ret;
     raw_len = ret;
     if (raw_len < 2 || raw[1] != LIBUSB_DT_STRING)
         return LIBUSB_ERROR_IO;
-
     for (i = 2; i + 1 < raw_len && out < (int)buf_len - 1; i += 2) {
-        unsigned char lo = raw[i];
-        unsigned char hi = raw[i + 1];
-        if (hi == 0 && lo >= ASCII_PRINTABLE_MIN && lo <= ASCII_PRINTABLE_MAX) {
+        unsigned char lo = raw[i], hi = raw[i + 1];
+        if (hi == 0 && lo >= ASCII_PRINTABLE_MIN && lo <= ASCII_PRINTABLE_MAX)
             buf[out++] = lo;
-        } else if (hi == 0 && (lo == '\r' || lo == '\n' || lo == '\t')) {
+        else if (hi == 0 && (lo == '\r' || lo == '\n' || lo == '\t'))
             buf[out++] = lo;
-        } else {
+        else
             buf[out++] = '?';
-        }
     }
     buf[out] = '\0';
     return out;
 }
 
 /*
- * try_read_serial_descriptor -- Read one string descriptor at `index`
- * into buf (NUL-terminated on success).  Retries transient PIPE/TIMEOUT
- * errors up to twice.  Returns the number of ASCII bytes read (>=0) on
- * success, or the libusb error on hard failure.  A returned length of
- * zero is treated as a hard failure -- the descriptor exists but is
- * empty, which no Apple DFU firmware produces for CPID/ECID.
+ * try_read_serial_descriptor -- Read one string descriptor at `index`.
+ * Retries transient PIPE/TIMEOUT errors. Returns ASCII byte count (>0)
+ * on success, or the libusb error code on hard failure.
  */
 static int try_read_serial_descriptor(libusb_device_handle *handle,
                                       uint8_t index,
@@ -111,24 +86,18 @@ static int try_read_serial_descriptor(libusb_device_handle *handle,
 {
     int ret = LIBUSB_ERROR_INVALID_PARAM;
     int attempt;
-
-    if (index == 0)
-        return LIBUSB_ERROR_INVALID_PARAM;
+    if (index == 0) return LIBUSB_ERROR_INVALID_PARAM;
 
     for (attempt = 0; attempt < USB_SERIAL_READ_RETRIES; attempt++) {
         ret = libusb_get_string_descriptor_ascii(handle, index,
                                                  buf, (int)buf_len);
-        if (ret > 0)
-            break;
+        if (ret > 0) break;
         if (ret == 0 || ret == LIBUSB_ERROR_TIMEOUT) {
             int fb = read_string_descriptor_utf16_ascii(handle, index, buf, buf_len);
-            if (fb > 0)
-                return fb;
+            if (fb > 0) return fb;
         }
-        if (ret >= 0)
-            break;
-        if (ret != LIBUSB_ERROR_PIPE && ret != LIBUSB_ERROR_TIMEOUT)
-            break;
+        if (ret >= 0) break;
+        if (ret != LIBUSB_ERROR_PIPE && ret != LIBUSB_ERROR_TIMEOUT) break;
         if (attempt < USB_SERIAL_READ_RETRIES - 1) {
             log_warn("serial descriptor read at idx %u: %s (attempt %d/%d, retrying)",
                      (unsigned)index, libusb_strerror(ret),
@@ -145,19 +114,14 @@ int usb_dfu_read_info(libusb_device_handle *handle, uint8_t iserial_hint,
 {
     unsigned char buf[DFU_SERIAL_MAX];
     unsigned char sentinel_buf[DFU_SERIAL_MAX];
-    int sentinel_len = 0;
-    int all_product_string = 1;
-    int any_success = 0;
+    int sentinel_len = 0, all_product_string = 1, any_success = 0;
     uint64_t val;
     uint8_t probe_order[3];
-    size_t probe_count = 0;
-    size_t i, j;
-
+    size_t probe_count = 0, i, j;
     const char *cached_serial = usb_dfu_pre_claim_serial();
     uint8_t     cached_idx    = usb_dfu_pre_claim_iserial_idx();
 
-    if (!handle)
-        return -1;
+    if (!handle) return -1;
 
     /* Initialize outputs to safe defaults */
     if (cpid) *cpid = 0;
@@ -166,20 +130,12 @@ int usb_dfu_read_info(libusb_device_handle *handle, uint8_t iserial_hint,
     buf[0] = '\0';
     sentinel_buf[0] = '\0';
 
-    /*
-     * Build a deduplicated probe order.  Hint first (typically the
-     * device's own bDeviceDescriptor.iSerialNumber), then the two
-     * legacy indices that cover every shipped Apple iBoot layout.
-     *
-     * Special case: if a pre-claim serial was cached in usb_dfu_find,
-     * use it directly when the hint index matches, avoiding a descriptor
-     * read on the now-claimed interface (which may return 0 on usbipd).
-     */
+    /* Use pre-claim serial cache when the hint index matches, avoiding
+     * a descriptor read on the now-claimed interface (returns 0 on usbipd). */
     if (iserial_hint != 0 &&
         cached_serial[0] != '\0' &&
         cached_idx == iserial_hint &&
         strstr(cached_serial, "CPID:") != NULL) {
-
         int slen = (int)strlen(cached_serial);
         log_debug("usb_dfu_read_info: using pre-claim serial cache (idx %u): %s",
                   (unsigned)iserial_hint, cached_serial);
@@ -189,6 +145,7 @@ int usb_dfu_read_info(libusb_device_handle *handle, uint8_t iserial_hint,
     }
 
     if (!any_success) {
+        /* Build deduplicated probe order: hint first, then legacy indices. */
         if (iserial_hint != 0)
             probe_order[probe_count++] = iserial_hint;
         if (DFU_SERIAL_LEGACY_A != iserial_hint)
@@ -199,16 +156,11 @@ int usb_dfu_read_info(libusb_device_handle *handle, uint8_t iserial_hint,
 
         for (i = 0; i < probe_count; i++) {
             uint8_t idx = probe_order[i];
-            int ret;
-
-            /* Skip if we already tried this index (defensive; the dedupe
-             * above should have caught it). */
-            int already = 0;
+            int ret, already = 0;
             for (j = 0; j < i; j++) {
                 if (probe_order[j] == idx) { already = 1; break; }
             }
-            if (already)
-                continue;
+            if (already) continue;
 
             ret = try_read_serial_descriptor(handle, idx, buf, sizeof(buf));
             if (ret <= 0) {
@@ -217,32 +169,23 @@ int usb_dfu_read_info(libusb_device_handle *handle, uint8_t iserial_hint,
                           ret == 0 ? "empty" : libusb_strerror(ret));
                 continue;
             }
-
-            if (ret >= (int)sizeof(buf))
-                ret = (int)sizeof(buf) - 1;
+            if (ret >= (int)sizeof(buf)) ret = (int)sizeof(buf) - 1;
             buf[ret] = '\0';
             any_success = 1;
             log_debug("DFU serial string (idx %u): %s", (unsigned)idx, (char *)buf);
 
-            /*
-             * When the read returns the human-readable product string, the
-             * device exposed CPID/ECID at a different descriptor.  Record
-             * the last one we saw so the sentinel diagnostic can still
-             * report what the user is seeing, then keep probing.
-             */
+            /* Product string means CPID/ECID is at a different index. */
             if (strncmp((char *)buf, "Apple Mobile Device",
-                        APPLE_PRODUCT_STRING_PREFIX_LEN) == 0) {
+                        APPLE_PRODUCT_PREFIX_LEN) == 0) {
                 memcpy(sentinel_buf, buf, (size_t)ret + 1);
                 sentinel_len = ret;
                 continue;
             }
-
-            /* Non-product string: this is the descriptor we want. */
             all_product_string = 0;
             log_info("DFU serial descriptor resolved at index %u", (unsigned)idx);
             break;
         }
-    } /* end if (!any_success) probe loop */
+    }
 
     if (!any_success) {
         log_error("Cannot read USB serial descriptors. "
@@ -252,12 +195,8 @@ int usb_dfu_read_info(libusb_device_handle *handle, uint8_t iserial_hint,
     }
 
     if (all_product_string) {
-        /*
-         * Every probe returned the product string, so the caller must
-         * either provide --cpid/--ecid or re-enter true SecureROM DFU.
-         * Report through the same success path so caller-level override
-         * logic (main.c) can still fire.
-         */
+        /* Every probe returned the product string; caller must provide
+         * --cpid/--ecid or re-enter true SecureROM DFU. */
         if (sentinel_len > 0) {
             if (sentinel_len >= (int)sizeof(sentinel_buf))
                 sentinel_len = (int)sizeof(sentinel_buf) - 1;

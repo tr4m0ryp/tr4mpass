@@ -63,4 +63,13 @@ void ssh_close(ssh_sess_t *sess);
 int  ssh_global_init(void);
 void ssh_global_exit(void);
 
+/*
+ * ssh_get_session -- Return the underlying LIBSSH2_SESSION pointer.
+ * Used by path_a_scp.c which needs the raw session for SCP channels
+ * but cannot access the opaque ssh_sess_t internals.
+ * Returns NULL if sess is NULL or has no active session.
+ */
+struct _LIBSSH2_SESSION;
+void *ssh_get_session(ssh_sess_t *sess);
+
 #endif /* BYPASS_PATH_A_SSH_INTERNAL_H */
