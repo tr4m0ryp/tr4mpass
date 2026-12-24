@@ -197,7 +197,7 @@ static int path_b_execute(device_info_t *dev)
     int     rc;
 
     log_info("[path_b] === Starting A12+ bypass (Path B) ===");
-    log_warn("[path_b] Path B activation is experimental and incomplete.");
+    log_info("[path_b] Path B: A12+ offline session activation (supported through iOS 26.1).");
     log_info("[path_b] Device: %s (CPID 0x%04X, ECID 0x%llX)",
              dev->product_type, dev->cpid,
              (unsigned long long)dev->ecid);
