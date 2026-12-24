@@ -13,6 +13,9 @@
 #include "device/chip_db.h"
 #include "util/log.h"
 
+/* If more than this many lockdownd queries fail, treat the device as gone */
+#define MAX_TOLERATED_QUERY_FAILURES 3
+
 /* ------------------------------------------------------------------ */
 /* Lockdownd helpers                                                  */
 /* ------------------------------------------------------------------ */
