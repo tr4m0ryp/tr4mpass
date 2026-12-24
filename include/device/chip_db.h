@@ -1,5 +1,5 @@
-#ifndef CHIP_DB_H
-#define CHIP_DB_H
+#ifndef TR4MPASS_CHIP_DB_H
+#define TR4MPASS_CHIP_DB_H
 
 #include <stdint.h>
 
@@ -71,4 +71,4 @@ int chip_db_is_checkm8_vulnerable(uint32_t cpid);
  */
 void chip_db_print_all(void);
 
-#endif /* CHIP_DB_H */
+#endif /* TR4MPASS_CHIP_DB_H */

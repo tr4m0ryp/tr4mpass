@@ -7,8 +7,8 @@
  * deals in high-level "open / exec / scp / close" operations.
  */
 
-#ifndef BYPASS_PATH_A_SSH_INTERNAL_H
-#define BYPASS_PATH_A_SSH_INTERNAL_H
+#ifndef TR4MPASS_PATH_A_SSH_INTERNAL_H
+#define TR4MPASS_PATH_A_SSH_INTERNAL_H
 
 #include <stddef.h>
 #include <sys/types.h>
@@ -71,4 +71,4 @@ void ssh_global_exit(void);
  */
 void *ssh_get_session(ssh_sess_t *sess);
 
-#endif /* BYPASS_PATH_A_SSH_INTERNAL_H */
+#endif /* TR4MPASS_PATH_A_SSH_INTERNAL_H */

@@ -1,5 +1,5 @@
-#ifndef TP_PLIST_COMPAT_H
-#define TP_PLIST_COMPAT_H
+#ifndef TR4MPASS_PLIST_COMPAT_H
+#define TR4MPASS_PLIST_COMPAT_H
 
 /*
  * plist_compat.h -- libplist API drift shim.
@@ -53,4 +53,4 @@ static inline void tp_plist_mem_free(void *p)
     #error "plist_from_memory 3-arg fallback not supported -- rebuild with libplist >= 2.3 (TP_PLIST_HAS_FMT_ARG)"
 #endif
 
-#endif /* TP_PLIST_COMPAT_H */
+#endif /* TR4MPASS_PLIST_COMPAT_H */

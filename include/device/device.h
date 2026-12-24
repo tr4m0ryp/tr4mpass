@@ -5,8 +5,8 @@
  * chip database integration, cellular detection, and DFU mode awareness.
  */
 
-#ifndef DEVICE_H
-#define DEVICE_H
+#ifndef TR4MPASS_DEVICE_H
+#define TR4MPASS_DEVICE_H
 
 #include <stdint.h>
 
@@ -96,4 +96,4 @@ void device_print_info(const device_info_t *dev);
  */
 void device_free(device_info_t *dev);
 
-#endif /* DEVICE_H */
+#endif /* TR4MPASS_DEVICE_H */

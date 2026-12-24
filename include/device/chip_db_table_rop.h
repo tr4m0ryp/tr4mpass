@@ -6,8 +6,8 @@
  * (github.com/0x7ff/gaster). Each row carries a "gaster.c:NNN" marker
  * pointing at the SRTG string check that owns those offsets.
  */
-#ifndef CHIP_DB_TABLE_ROP_H
-#define CHIP_DB_TABLE_ROP_H
+#ifndef TR4MPASS_CHIP_DB_TABLE_ROP_H
+#define TR4MPASS_CHIP_DB_TABLE_ROP_H
 
     /* ================================================================ */
     /* ARM64 chips with ROP gadgets (A9X, A10, A10X, A11, T2)          */
@@ -194,4 +194,4 @@
 };
 /* clang-format on */
 
-#endif /* CHIP_DB_TABLE_ROP_H */
+#endif /* TR4MPASS_CHIP_DB_TABLE_ROP_H */

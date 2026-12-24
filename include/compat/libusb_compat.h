@@ -1,5 +1,5 @@
-#ifndef TP_LIBUSB_COMPAT_H
-#define TP_LIBUSB_COMPAT_H
+#ifndef TR4MPASS_LIBUSB_COMPAT_H
+#define TR4MPASS_LIBUSB_COMPAT_H
 
 /*
  * libusb_compat.h -- Portable libusb-1.0 include.
@@ -24,4 +24,4 @@
     #include <libusb.h>
 #endif
 
-#endif /* TP_LIBUSB_COMPAT_H */
+#endif /* TR4MPASS_LIBUSB_COMPAT_H */

@@ -7,8 +7,8 @@
  * protocol.
  */
 
-#ifndef RECORD_H
-#define RECORD_H
+#ifndef TR4MPASS_RECORD_H
+#define TR4MPASS_RECORD_H
 
 #include <stdint.h>
 #include "compat/plist_compat.h"
@@ -64,4 +64,4 @@ char *record_to_xml(plist_t record, uint32_t *len);
  */
 void record_free(plist_t record);
 
-#endif /* RECORD_H */
+#endif /* TR4MPASS_RECORD_H */

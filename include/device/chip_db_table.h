@@ -1,5 +1,5 @@
-#ifndef CHIP_DB_TABLE_H
-#define CHIP_DB_TABLE_H
+#ifndef TR4MPASS_CHIP_DB_TABLE_H
+#define TR4MPASS_CHIP_DB_TABLE_H
 
 /*
  * chip_db_table.h -- static chip table with real gaster offsets (part 1).
@@ -288,4 +288,4 @@ static const chip_info_t g_chip_table[] = {
 /* Part 2 continues in chip_db_table_rop.h (ROP chips + A12+ entries) */
 #include "device/chip_db_table_rop.h"
 
-#endif /* CHIP_DB_TABLE_H */
+#endif /* TR4MPASS_CHIP_DB_TABLE_H */

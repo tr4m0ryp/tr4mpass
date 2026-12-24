@@ -1,5 +1,5 @@
-#ifndef TP_LIBIRECOVERY_COMPAT_H
-#define TP_LIBIRECOVERY_COMPAT_H
+#ifndef TR4MPASS_LIBIRECOVERY_COMPAT_H
+#define TR4MPASS_LIBIRECOVERY_COMPAT_H
 
 /*
  * libirecovery_compat.h -- libirecovery API drift shim.
@@ -32,4 +32,4 @@
     #define TP_IRECV_NEEDS_MANUAL_ZLP 1
 #endif
 
-#endif /* TP_LIBIRECOVERY_COMPAT_H */
+#endif /* TR4MPASS_LIBIRECOVERY_COMPAT_H */

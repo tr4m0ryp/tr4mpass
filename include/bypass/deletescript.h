@@ -6,8 +6,8 @@
  * and clear system caches. Uses AFC for all file operations.
  */
 
-#ifndef DELETESCRIPT_H
-#define DELETESCRIPT_H
+#ifndef TR4MPASS_DELETESCRIPT_H
+#define TR4MPASS_DELETESCRIPT_H
 
 #include "device/device.h"
 
@@ -62,4 +62,4 @@ int deletescript_purge_activation_records(device_info_t *dev);
  */
 int deletescript_clear_caches(device_info_t *dev);
 
-#endif /* DELETESCRIPT_H */
+#endif /* TR4MPASS_DELETESCRIPT_H */

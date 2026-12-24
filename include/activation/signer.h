@@ -6,8 +6,8 @@
  * to PEM files on disk.
  */
 
-#ifndef SIGNER_H
-#define SIGNER_H
+#ifndef TR4MPASS_SIGNER_H
+#define TR4MPASS_SIGNER_H
 
 #include <stddef.h>
 
@@ -46,4 +46,4 @@ int signer_ecdsa_verify(const char *pem_path,
 int signer_generate_test_keypair(const char *priv_pem_path,
                                  const char *pub_pem_path);
 
-#endif /* SIGNER_H */
+#endif /* TR4MPASS_SIGNER_H */

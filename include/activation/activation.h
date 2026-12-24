@@ -6,8 +6,8 @@
  * and session-mode activation (iOS 11.2+).
  */
 
-#ifndef ACTIVATION_H
-#define ACTIVATION_H
+#ifndef TR4MPASS_ACTIVATION_H
+#define TR4MPASS_ACTIVATION_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -71,4 +71,4 @@ int activation_deactivate(device_info_t *dev);
  */
 int activation_is_activated(device_info_t *dev);
 
-#endif /* ACTIVATION_H */
+#endif /* TR4MPASS_ACTIVATION_H */

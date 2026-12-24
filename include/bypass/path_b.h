@@ -7,8 +7,8 @@
  * manipulation and the session-mode activation protocol.
  */
 
-#ifndef PATH_B_H
-#define PATH_B_H
+#ifndef TR4MPASS_PATH_B_H
+#define TR4MPASS_PATH_B_H
 
 #include "bypass/bypass.h"
 
@@ -65,4 +65,4 @@ int path_b_write_serial(device_info_t *dev, const char *new_serial);
  */
 int path_b_write_serial_irecovery(device_info_t *dev, const char *new_serial);
 
-#endif /* PATH_B_H */
+#endif /* TR4MPASS_PATH_B_H */

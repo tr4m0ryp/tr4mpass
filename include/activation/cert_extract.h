@@ -12,8 +12,8 @@
  * The caller owns the buffer and must release it with cert_blob_free().
  */
 
-#ifndef CERT_EXTRACT_H
-#define CERT_EXTRACT_H
+#ifndef TR4MPASS_CERT_EXTRACT_H
+#define TR4MPASS_CERT_EXTRACT_H
 
 #include <stddef.h>
 
@@ -64,4 +64,4 @@ int cert_extract_account_token_certificate(lockdownd_client_t client,
 int cert_extract_unique_device_certificate(lockdownd_client_t client,
                                            cert_blob_t *out);
 
-#endif /* CERT_EXTRACT_H */
+#endif /* TR4MPASS_CERT_EXTRACT_H */

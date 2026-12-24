@@ -5,12 +5,12 @@
  * activation record submission -> deletescript cleanup -> verify.
  */
 
-#ifndef PATH_A_H
-#define PATH_A_H
+#ifndef TR4MPASS_PATH_A_H
+#define TR4MPASS_PATH_A_H
 
 #include "bypass/bypass.h"
 
 /* The Path A bypass module for registration with bypass_register(). */
 extern const bypass_module_t path_a_module;
 
-#endif /* PATH_A_H */
+#endif /* TR4MPASS_PATH_A_H */

@@ -16,8 +16,8 @@
  * Online mode: stages 2 and 4 contact albert.apple.com directly.
  */
 
-#ifndef SESSION_H
-#define SESSION_H
+#ifndef TR4MPASS_SESSION_H
+#define TR4MPASS_SESSION_H
 
 #include <plist/plist.h>
 #include "device/device.h"
@@ -99,4 +99,4 @@ int session_device_activation_online(device_info_t *dev,
  */
 int session_probe_albert(device_info_t *dev, plist_t session_info);
 
-#endif /* SESSION_H */
+#endif /* TR4MPASS_SESSION_H */

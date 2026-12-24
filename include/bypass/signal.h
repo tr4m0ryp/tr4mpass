@@ -6,8 +6,8 @@
  * Used by Path B to select the appropriate activation record strategy.
  */
 
-#ifndef SIGNAL_H
-#define SIGNAL_H
+#ifndef TR4MPASS_SIGNAL_H
+#define TR4MPASS_SIGNAL_H
 
 #include <stddef.h>
 #include "device/device.h"
@@ -47,4 +47,4 @@ int signal_get_carrier_id(const device_info_t *dev, char *buf, size_t len);
  */
 void signal_print_info(const device_info_t *dev);
 
-#endif /* SIGNAL_H */
+#endif /* TR4MPASS_SIGNAL_H */
