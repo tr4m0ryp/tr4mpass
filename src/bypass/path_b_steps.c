@@ -69,6 +69,8 @@ int step_reboot_to_recovery(device_info_t *dev)
     dev->is_dfu_mode = 0;
 
     log_info("[path_b] DFU abort sent, waiting for recovery mode...");
+    log_info("[path_b] If it does not appear automatically, enter recovery "
+             "manually (hold the button sequence until the recovery screen).");
 
     if (libusb_init(&ctx) != LIBUSB_SUCCESS) {
         log_error("[path_b] libusb_init failed for recovery poll");
