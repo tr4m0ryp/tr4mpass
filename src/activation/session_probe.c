@@ -133,7 +133,7 @@ int session_probe_albert(device_info_t *dev, plist_t session_info)
 
                     if (ib_str) {
                         dump_ingest_body(ib_str, strlen(ib_str));
-                        free(ib_str);
+                        plist_mem_free(ib_str);
                     } else {
                         log_warn(LOG_TAG " IngestBody present but empty");
                     }
