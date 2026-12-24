@@ -5,7 +5,7 @@
  * routines live in doctor_checks.c (split for the 300-line cap).
  */
 
-static const char *LOG_TAG = "[doctor]";
+static const char *LOG_TAG __attribute__((unused)) = "[doctor]";
 
 #include "cli/doctor.h"
 #include "cli/doctor_internal.h"
@@ -14,9 +14,6 @@ static const char *LOG_TAG = "[doctor]";
 #include <stdio.h>
 #include <string.h>
 #include <sys/wait.h>
-
-/* Suppress unused-variable warning for LOG_TAG in this translation unit. */
-static void doctor_use_tag_(void) { (void)LOG_TAG; }
 
 /* ------------------------------------------------------------------ */
 /* Global counters -- shared with doctor_checks.c via extern in .h    */
