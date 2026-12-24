@@ -119,18 +119,18 @@ static int blob_from_plist_node(plist_t node, cert_blob_t *out)
         uint64_t len = 0;
         plist_get_data_val(node, &buf, &len);
         if (!buf || len == 0) {
-            free(buf);
+            plist_mem_free(buf);
             log_error("%s PLIST_DATA node is empty", LOG_TAG);
             return -1;
         }
         out->data = malloc((size_t)len);
         if (!out->data) {
-            free(buf);
+            plist_mem_free(buf);
             return -1;
         }
         memcpy(out->data, buf, (size_t)len);
         out->len = (size_t)len;
-        free(buf);
+        plist_mem_free(buf);
         return 0;
     }
 
