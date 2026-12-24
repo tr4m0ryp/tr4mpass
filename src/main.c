@@ -209,10 +209,10 @@ int main(int argc, char *argv[])
         return arc;
     }
 
-    register_modules();
+    register_bypass_modules();
     bypass_list();
 
-    const bypass_module_t *mod = select_module(&dev, &opts);
+    const bypass_module_t *mod = select_bypass_module(&dev, &opts);
     if (!mod) { cleanup(&dev); return 1; }
 
     if (opts.dry_run) {
