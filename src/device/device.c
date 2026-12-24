@@ -247,10 +247,6 @@ int device_query_info(device_info_t *dev)
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/* device_print_info                                                  */
-/* ------------------------------------------------------------------ */
-
 void device_print_info(const device_info_t *dev)
 {
     if (!dev) return;
