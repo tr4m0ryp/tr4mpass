@@ -19,6 +19,7 @@ typedef struct {
     int probe_albert;
     int force_path_a;
     int force_path_b;
+    int force_path_c;
     uint32_t cpid_override;
     uint64_t ecid_override;
     int has_cpid_override;
