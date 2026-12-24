@@ -77,7 +77,9 @@ int afc_connect_service(device_info_t *dev, afc_client_t *client,
     lockdownd_service_descriptor_free(svc);
 
     if (aerr != AFC_E_SUCCESS) {
-        log_error(LOG_TAG " afc_client_new failed: %s", afc_err_str(aerr));
+        log_error(LOG_TAG " Cannot connect to device filesystem (%s). "
+                  "Ensure device is still connected and in the correct mode.",
+                  afc_err_str(aerr));
         return -1;
     }
 
