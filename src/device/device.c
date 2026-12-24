@@ -237,7 +237,13 @@ int device_query_info(device_info_t *dev)
     dev->is_dfu_mode = 0;
     dev->usb = NULL;
 
-    return (failures > 3) ? -1 : 0;
+    if (failures > MAX_TOLERATED_QUERY_FAILURES) {
+        log_error("Device query failed: %d properties could not be read. "
+                  "Device may have disconnected or exited DFU. "
+                  "Re-enter DFU and retry.", failures);
+        return -1;
+    }
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */
