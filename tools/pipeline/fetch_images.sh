@@ -68,7 +68,7 @@ STATE="$(state_dir)"
 
 if [ -z "$DEVICE_MODEL" ]; then
     MODEL_FILE="$STATE/ios_model.txt"
-    [ -s "$MODEL_FILE" ] || fail "no model given and $MODEL_FILE is missing/empty -- run scripts/detect_ios.sh first (or pass --model <ProductType>)"
+    [ -s "$MODEL_FILE" ] || fail "no model given and $MODEL_FILE is missing/empty -- run tools/pipeline/detect_ios.sh first (or pass --model <ProductType>)"
     DEVICE_MODEL="$(cat "$MODEL_FILE")"
 fi
 
@@ -79,7 +79,7 @@ fi
 
 if [ -z "$BUILD" ]; then
     BUILD_FILE="$STATE/ios_build.txt"
-    [ -s "$BUILD_FILE" ] || fail "no build given and $BUILD_FILE is missing/empty -- run scripts/detect_ios.sh first (or pass --build BUILDID)"
+    [ -s "$BUILD_FILE" ] || fail "no build given and $BUILD_FILE is missing/empty -- run tools/pipeline/detect_ios.sh first (or pass --build BUILDID)"
     BUILD="$(cat "$BUILD_FILE")"
     info "using detected build from $(basename "$BUILD_FILE"): $BUILD"
 fi

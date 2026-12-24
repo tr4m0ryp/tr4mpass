@@ -33,7 +33,7 @@
 # Usage: boot_sshrd.sh [attempts(=4)]
 set -u
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
-# shellcheck source=scripts/lib.sh
+# shellcheck source=tools/pipeline/lib.sh
 source "$SELF_DIR/lib.sh"
 
 STATE="$(state_dir)"

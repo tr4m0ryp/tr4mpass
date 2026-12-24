@@ -228,7 +228,7 @@ Technical details (all verified live, device in shell 2.5.1 PID 0x4141):
    NOT a shell failure. Second call after consumption → expected message.
 
 Tools: `tools/payloads/pongo_upload` (upload|cmd|cmdq|query|drain|pad).
-Script: `scripts/pongo_load_ramdisk.sh` (deterministic cmdq).
+Script: `tools/pipeline/pongo_load_ramdisk.sh` (deterministic cmdq).
 
 ## E30 — BOOTX WITH KPF: THE DEVICE BOOTS, NO PANIC
 
@@ -281,7 +281,7 @@ Details:
 
 | ID | Type | Finding | Decision/impact | Next action |
 |---|---|---|---|---|
-| **E32** | **✅✅** | `scripts/build_ssh_rd.sh` produces `images/ramdisk_ssh.dmg` (IM4P rdsk, 105,367,578 bytes < 128 MiB cap), HFSX volume verified: dropbear + LaunchDaemon + bin/ kit present | bypass route unblocked: no more need for WKEY (the stock rdsk is ALREADY DECRYPTED) nor for dora2 (dead) -- BSD-3 kit verygenericname/SSHRD_Script vendored | boot the SSH rdsk: DFU -> ra1npoc -> pongo_load_ramdisk --kpf --bootargs rd=md0 -> ssh root@localhost -p 2222 |
+| **E32** | **✅✅** | `tools/pipeline/build_ssh_rd.sh` produces `images/ramdisk_ssh.dmg` (IM4P rdsk, 105,367,578 bytes < 128 MiB cap), HFSX volume verified: dropbear + LaunchDaemon + bin/ kit present | bypass route unblocked: no more need for WKEY (the stock rdsk is ALREADY DECRYPTED) nor for dora2 (dead) -- BSD-3 kit verygenericname/SSHRD_Script vendored | boot the SSH rdsk: DFU -> ra1npoc -> pongo_load_ramdisk --kpf --bootargs rd=md0 -> ssh root@localhost -p 2222 |
 
 Key findings:
 

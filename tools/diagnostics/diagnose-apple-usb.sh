@@ -1,8 +1,8 @@
 #!/bin/bash
-# tools/diagnose-apple-usb.sh -- Apple USB diagnostics for tr4mpass.
+# tools/diagnostics/diagnose-apple-usb.sh -- Apple USB diagnostics for tr4mpass.
 # Detects Linux/WSL2/macOS, probes for Apple DFU/Recovery USB devices,
 # and prints actionable diagnostics for common failures.
-# Usage:  ./tools/diagnose-apple-usb.sh [-v|--verbose]
+# Usage:  ./tools/diagnostics/diagnose-apple-usb.sh [-v|--verbose]
 
 set -euo pipefail
 

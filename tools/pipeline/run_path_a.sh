@@ -32,7 +32,7 @@
 # Required env (stop-after >= 5): TR4MPASS_PATCHED_MAD.
 # Optional env: TR4MPASS_TRUSTCACHE_PATH.
 #
-# Usage: scripts/run_path_a.sh [--stop-after N] [--dry-run]
+# Usage: tools/pipeline/run_path_a.sh [--stop-after N] [--dry-run]
 #                              [-a|--force-path-a] [-b|--force-path-b]
 set -u
 
@@ -81,7 +81,7 @@ cd "$SCRIPT_DIR/.." || fail "cannot reach the repo root from $SCRIPT_DIR"
 #    lib.sh's require_* helpers exit 1 on the first missing item
 #    (that is the lib.sh contract), so the first failure aborts here.
 # ------------------------------------------------------------------
-# shellcheck source=scripts/lib.sh
+# shellcheck source=tools/pipeline/lib.sh
 source "$SCRIPT_DIR/lib.sh"
 
 require_env_var TR4MPASS_IBSS_PATH

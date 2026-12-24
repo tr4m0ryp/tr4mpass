@@ -23,7 +23,7 @@
 # python3. All non-fatal details go to stderr; the final line is
 # PASS/FAIL so the script can be chained.
 #
-# Usage: scripts/ramdisk_test_ibss.sh [--model <ProductType>] [--keep-images]
+# Usage: tools/pipeline/ramdisk_test_ibss.sh [--model <ProductType>] [--keep-images]
 #
 # --model is optional; without it the model is read from
 # $TR4MPASS_STATE_DIR/ios_model.txt (written by detect_ios.sh). The script
@@ -85,7 +85,7 @@ IOS_BUILD="$(cat "$BUILD_FILE")"
 if [ -z "$DEVICE_MODEL" ] && [ -f "$MODEL_FILE" ]; then
     DEVICE_MODEL="$(cat "$MODEL_FILE")"
 fi
-[ -n "$DEVICE_MODEL" ] || fail "no device model detected -- run scripts/detect_ios.sh or pass --model <ProductType>"
+[ -n "$DEVICE_MODEL" ] || fail "no device model detected -- run tools/pipeline/detect_ios.sh or pass --model <ProductType>"
 info "iOS ${IOS_VERSION} (build ${IOS_BUILD}) on ${DEVICE_MODEL}"
 
 # ------------------------------------------------------------------
