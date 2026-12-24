@@ -17,6 +17,11 @@
 
 typedef enum { CHK_OK, CHK_WARN, CHK_FAIL } chk_status_t;
 
+/* Global counters -- defined in doctor.c, used by doctor_checks.c
+ * via doctor_report(). */
+extern int g_doctor_warn_count;
+extern int g_doctor_fail_count;
+
 /* ------------------------------------------------------------------ */
 /* Utilities defined in doctor.c, used by doctor_checks.c             */
 /* ------------------------------------------------------------------ */
