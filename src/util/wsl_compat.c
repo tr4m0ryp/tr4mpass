@@ -33,11 +33,18 @@ void usbipd_force_reattach(void)
      * Errors are silenced -- if usbipd isn't installed or the device
      * isn't bound, the subsequent usb_dfu_find will fail gracefully.
      */
+    /*
+     * Resolve usbipd.exe -- PATH may not contain the install dir when
+     * PowerShell runs with -NoProfile, so fall back to the default
+     * install location under %ProgramFiles%.
+     */
     ret = system("powershell.exe -NoProfile -NonInteractive -Command "
-                 "'try { usbipd detach --hardware-id " APPLE_DFU_VIDPID
+                 "'$u = if (Get-Command usbipd -EA 0) {\"usbipd\"} "
+                 "else {\"$env:ProgramFiles\\usbipd-win\\usbipd.exe\"}; "
+                 "try { & $u detach --hardware-id " APPLE_DFU_VIDPID
                  " 2>$null } catch {}; "
                  "Start-Sleep -Milliseconds 1500; "
-                 "try { usbipd attach --hardware-id " APPLE_DFU_VIDPID
+                 "try { & $u attach --hardware-id " APPLE_DFU_VIDPID
                  " --wsl 2>$null } catch {}' "
                  ">/dev/null 2>&1");
     if (ret == -1) {
