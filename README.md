@@ -54,8 +54,8 @@ This tool is for authorized security research only, developed under the [Apple S
 tr4mpass selects one of three bypass paths automatically based on your device's chip. No configuration needed.
 
 - **Path A:** checkm8 (A5-A11, any iOS)
-- **Path B:** Session activation (A12+, iOS 12-26.1)
-- **Path C:** usbliter8-assisted (A12/A13, requires RP2350 hardware, any iOS)
+- **Path B:** Session activation (A12+, iOS 12-26.1, **requires pre-jailbroken device**)
+- **Path C:** usbliter8-assisted (A12/A13, requires RP2350 hardware, any iOS) — the realistic path for activation-locked A12/A13 devices
 
 ### Path A: checkm8 (A5 through A11)
 
