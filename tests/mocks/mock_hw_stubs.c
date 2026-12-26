@@ -168,9 +168,10 @@ int dfu_reset_to_idle(libusb_device_handle *dev)
 /* src/device/usb_dfu.c -- usb_dfu_reopen                             */
 /* ------------------------------------------------------------------ */
 
-int usb_dfu_reopen(libusb_device_handle **handle)
+int usb_dfu_reopen(libusb_device_handle **handle, uint8_t *iserial_out)
 {
     (void)handle;
+    (void)iserial_out;
     mock_log_append("usb_dfu_reopen");
     return 0;
 }
