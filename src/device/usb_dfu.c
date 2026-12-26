@@ -189,10 +189,14 @@ int usb_dfu_find(libusb_device_handle **handle, uint8_t *iserial_out)
             *handle = NULL;
 
             if (getenv("WSL_DISTRO_NAME")) {
+                /* Resolve usbipd.exe -- -NoProfile skips user PATH additions;
+                 * fall back to the default install dir under %ProgramFiles%. */
                 system("powershell.exe -NoProfile -NonInteractive -Command "
-                       "'try { usbipd detach --hardware-id " DFU_USB_VIDPID_STR " 2>$null } catch {}; "
+                       "'$u = if (Get-Command usbipd -EA 0) {\"usbipd\"} "
+                       "else {\"$env:ProgramFiles\\usbipd-win\\usbipd.exe\"}; "
+                       "try { & $u detach --hardware-id " DFU_USB_VIDPID_STR " 2>$null } catch {}; "
                        "Start-Sleep -Milliseconds 2000; "
-                       "try { usbipd attach --hardware-id " DFU_USB_VIDPID_STR " --wsl 2>$null } catch {}' "
+                       "try { & $u attach --hardware-id " DFU_USB_VIDPID_STR " --wsl 2>$null } catch {}' "
                        ">/dev/null 2>&1");
                 sleep(3); /* wait for re-enumeration */
             }
