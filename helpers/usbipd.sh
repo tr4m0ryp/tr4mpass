@@ -8,6 +8,12 @@
 # usbipd auto-attach (WSL only)                                       #
 # ------------------------------------------------------------------ #
 
+# PowerShell snippet to resolve usbipd.exe -- tries PATH first, then
+# falls back to the default install location.  Injected into every
+# powershell.exe -Command invocation that needs usbipd.
+# shellcheck disable=SC2016
+_PS_RESOLVE_USBIPD='$usbipd = if (Get-Command usbipd -ErrorAction SilentlyContinue) { "usbipd" } else { Join-Path $env:ProgramFiles "usbipd-win\usbipd.exe" }; '
+
 # start_usbipd_auto_attach -- Launch usbipd auto-attach in background.
 # On WSL, the checkm8 exploit intentionally resets the USB bus; usbipd
 # drops the attachment on every disconnect.  Auto-attach with
@@ -26,7 +32,7 @@ start_usbipd_auto_attach() {
     msg_info "Setting up automatic USB reconnection (this keeps your phone connected during the process)..."
     USBIPD_AUTOATTACH_PID=$(
         powershell.exe -NoProfile -Command \
-            'Start-Process -FilePath usbipd -ArgumentList "attach","--hardware-id","05ac:1227","--wsl","--auto-attach" -WindowStyle Hidden -PassThru | Select-Object -ExpandProperty Id' \
+            "${_PS_RESOLVE_USBIPD}"'Start-Process -FilePath $usbipd -ArgumentList "attach","--hardware-id","05ac:1227","--wsl","--auto-attach" -WindowStyle Hidden -PassThru | Select-Object -ExpandProperty Id' \
             2>/dev/null | tr -d '\r\n'
     ) || USBIPD_AUTOATTACH_PID=""
     if [ -n "$USBIPD_AUTOATTACH_PID" ]; then
