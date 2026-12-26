@@ -88,7 +88,9 @@ flowchart LR
 
 ### Path B: Session Activation (A12 and later)
 
-This is the novel path. It does not exploit a hardware vulnerability. Instead, it uses Apple's own offline activation protocol (drmHandshake session mode) to change the device's lock state. The approach works because mobileactivationd's offline activation path accepts locally-crafted session responses, including activation records where certain Secure Enclave-sealed fields are left empty.
+> **Prerequisite:** Path B requires a **jailbroken device with patched mobileactivationd**. On activation-locked devices this creates a circular dependency: you cannot jailbreak without getting past the setup screen, and you cannot get past the setup screen without Path B. For activation-locked A12/A13 devices, **use Path C** (usbliter8), which provides bootROM access from DFU mode without needing a jailbreak. For A14+, no standalone bypass exists on activation-locked devices.
+
+This is the novel path. It does not exploit a hardware vulnerability. Instead, it uses Apple's own offline activation protocol (drmHandshake session mode) to change the device's lock state. The approach works because a **patched** mobileactivationd's offline activation path accepts locally-crafted session responses, including activation records where certain Secure Enclave-sealed fields are left empty.
 
 #### The 10-Step Flow
 
