@@ -232,6 +232,10 @@ int step_check_jailbreak(device_info_t *dev)
         log_error("[path_b] Path B requires a jailbroken device with "
                   "patched mobileactivationd. Without it, session "
                   "activation will always fail.");
+        log_error("[path_b] On activation-locked devices you cannot "
+                  "jailbreak from the setup screen. For A12/A13: use "
+                  "Path C (usbliter8, requires RP2350 hardware). For "
+                  "A14+: no standalone bypass exists yet.");
         return -1;
     }
 
