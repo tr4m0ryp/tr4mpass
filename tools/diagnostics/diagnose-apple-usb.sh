@@ -117,11 +117,17 @@ check_linux() {
 
 check_wsl() {
     printf "\n${BOLD}--- WSL diagnostics ---${RESET}\n"
-    if command -v usbipd.exe >/dev/null 2>&1 || usbipd.exe --version >/dev/null 2>&1; then
-        ok "usbipd-win reachable from WSL"
+    local usbipd_bin=""
+    if command -v usbipd.exe >/dev/null 2>&1; then
+        usbipd_bin="usbipd.exe"
+    elif [ -x "/mnt/c/Program Files/usbipd-win/usbipd.exe" ]; then
+        usbipd_bin="/mnt/c/Program Files/usbipd-win/usbipd.exe"
+    fi
+    if [ -n "$usbipd_bin" ] && "$usbipd_bin" --version >/dev/null 2>&1; then
+        ok "usbipd-win reachable from WSL ($usbipd_bin)"
         [ "$VERBOSE" -eq 1 ] && {
             info "usbipd device list:"
-            usbipd.exe list 2>/dev/null || warn "  Could not list devices"
+            "$usbipd_bin" list 2>/dev/null || warn "  Could not list devices"
         }
     else
         err "usbipd-win not found. Install in Windows: winget install usbipd"
