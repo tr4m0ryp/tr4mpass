@@ -174,7 +174,7 @@ main() {
     # recovered fallback IDs, pass them explicitly unless caller already did.
     # FIX: Explicitly declare as an array first to satisfy 'set -u' when no arguments are passed
     declare -a run_args=()
-    run_args=("${@}")
+    run_args=(${@+"$@"})
     local has_cpid=0
     local has_ecid=0
     local arg
