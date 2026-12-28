@@ -131,9 +131,12 @@ int path_c_preflight(const device_info_t *dev)
                  "(iSerial marker found)");
         log_info(LOG_TAG " Next step runs on the RP2350 board, not this host:");
         log_info(LOG_TAG "   ./usbliter8ctl demote");
-        log_info(LOG_TAG " then reboot -- a demoted device hactivates straight to");
-        log_info(LOG_TAG " the home screen (gestalthax mechanism), no activation");
-        log_info(LOG_TAG " server exchange needed.");
+        log_info(LOG_TAG " WARNING: demote is VOLATILE (SEP RAM only). A cold");
+        log_info(LOG_TAG " reboot (/sbin/reboot) resets the SEP and clears it.");
+        log_info(LOG_TAG " After demote, warm-boot within the same power cycle:");
+        log_info(LOG_TAG "   ./usbliter8ctl boot   (or boot iBSS/iBEC from DFU)");
+        log_info(LOG_TAG " A demoted device hactivates straight to the home screen");
+        log_info(LOG_TAG " (gestalthax mechanism), no activation server needed.");
         return 0;
 
     case PATH_C_ROUTE_NEEDS_USBLITER8:
